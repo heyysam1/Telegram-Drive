@@ -1,0 +1,18 @@
+name: Apply clean
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o tele-stash-clean.zip
+          rm tele-stash-clean.zip .github/workflows/apply-clean.yml
+          rm -f app/src-tauri/src/commands/supporter.rs app/src-tauri/src/commands/supporter_core.rs app/src-tauri/src/commands/supporter_desktop.rs app/src/components/desktop/dashboard/settings/SupporterSettingsSection.tsx app/src/components/dev/SupporterBrowserFixture.tsx app/src/components/mobile/MobileSupporterCard.tsx app/src/components/shared/SupporterOfferDialog.tsx app/src/components/shared/SupporterRecoveryReceipt.tsx app/src/context/SupporterContext.tsx app/src/hooks/useSupporterPrompt.ts app/src/services/supporterMessages.ts app/src/services/supporterRenewal.ts app/src/services/supporterVisibility.ts app/tests/e2e/sponsor-placement.spec.ts app/tests/e2e/supporter-lifetime.spec.ts app/tests/visual/supporter-presentation.spec.ts
+          git config user.name heyysam1
+          git config user.email heyysam1@users.noreply.github.com
+          git add -A
+          git commit -m "Remove all sponsor and supporter code"
+          git push
