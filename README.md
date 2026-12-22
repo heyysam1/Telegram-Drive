@@ -4,34 +4,57 @@
 
 # Tele Stash
 
-> Tele Stash is a modified fork of [Telegram Drive](https://github.com/caamer20/Telegram-Drive), originally created by Cameron Amer ([caamer20](https://github.com/caamer20)). This fork is maintained by Sami: it is renamed, uses a different logo, and removes the sponsor ads. All original credit belongs to the upstream author. Licensed under GPL-3.0, same as the original; see [LICENSE](LICENSE).
+> Tele Stash is a modified fork of [Telegram Drive](https://github.com/caamer20/Telegram-Drive), originally created by Cameron Amer ([caamer20](https://github.com/caamer20)). This fork is maintained by Sami: it is renamed, uses a different logo, and removes the ads. All original credit belongs to the upstream author. Licensed under GPL-3.0, same as the original; see [LICENSE](LICENSE).
 
 ### A local-first file workspace powered by your own Telegram account
 
 Organize, transfer, preview, stream, sync, and share the files you keep in Saved Messages and Telegram channels—on Windows, macOS, Linux, Android, and Google TV.
 
-[![Latest release](https://img.shields.io/github/v/release/heyysam1/Telegram-Drive?display_name=tag&sort=semver)](https://github.com/caamer20/Telegram-Drive/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue)](https://github.com/caamer20/Telegram-Drive/releases)
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/heyysam1/Telegram-Drive/total?style=flat)](https://github.com/caamer20/Telegram-Drive/releases)
+[![Latest release](https://img.shields.io/github/v/release/heyysam1/Telegram-Drive?display_name=tag&sort=semver)](https://github.com/heyysam1/Telegram-Drive/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue)](https://github.com/heyysam1/Telegram-Drive/releases)
+[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/heyysam1/Telegram-Drive/total?style=flat)](https://github.com/heyysam1/Telegram-Drive/releases)
 [![Release](https://github.com/heyysam1/Telegram-Drive/actions/workflows/release.yml/badge.svg)](https://github.com/heyysam1/Telegram-Drive/actions/workflows/release.yml)
-[![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/ae8e5a6b-e815-4799-a408-4a59980cf9c8.svg)](https://oosmetrics.com/repo/caamer20/Telegram-Drive)
-[![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/029fb97b-a54a-4566-a1eb-aa1a5039065d.svg)](https://oosmetrics.com/repo/caamer20/Telegram-Drive)
-[![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/2aa6f3f9-fd8a-4523-bd73-6625ee6a948a.svg)](https://oosmetrics.com/repo/caamer20/Telegram-Drive)
 
-[Latest release](https://github.com/heyysam1/Telegram-Drive/releases/latest) · [Original project](https://github.com/caamer20/Telegram-Drive) · [Cameron Amer](https://www.cameronamer.com) · [Changelog](CHANGELOG.md) · [Code Signing Policy](Docs/CODE_SIGNING.md)
+[Latest release](https://github.com/heyysam1/Telegram-Drive/releases/latest) · [Changelog](CHANGELOG.md) · [Code Signing Policy](Docs/CODE_SIGNING.md)
 
 </div>
 
-![Telegram Drive desktop dashboard](Docs/assets/dashboard.webp)
+![Tele Stash desktop dashboard](Docs/assets/dashboard.webp)
 
-Telegram Drive turns Telegram's familiar file storage into a focused, desktop-style workspace. The app connects directly to Telegram with credentials you provide; it does not run a separate file-storage or relay service. Every application feature is available without payment.
+Tele Stash turns Telegram's familiar file storage into a focused, desktop-style workspace. The app connects directly to Telegram with credentials you provide; it does not run a separate file-storage or relay service. Every application feature is available without payment.
 
 > [!IMPORTANT]
-> Telegram Drive is an independent project and is not affiliated with Telegram FZ-LLC. Telegram provides unlimited cloud storage with no fixed total storage quota, subject to Telegram’s account, service, and rate limits. Telegram Drive caps each stored object at 2 GB. Desktop 4.6.0 introduced [TDMP1 splitting](Docs/TDMP1_FORMAT.md) for larger manual uploads. Earlier builds and Folder Sync retain the per-file limit. Keep an independent backup of important files.
+> Tele Stash is an independent project and is not affiliated with Telegram FZ-LLC. Telegram provides unlimited cloud storage with no fixed total storage quota, subject to Telegram’s account, service, and rate limits. Tele Stash caps each stored object at 2 GB. Desktop 4.6.0 introduced [TDMP1 splitting](Docs/TDMP1_FORMAT.md) for larger manual uploads. Earlier builds and Folder Sync retain the per-file limit. Keep an independent backup of important files.
+
+## New here? Ask an AI to explain and set it up for you
+
+Click your AI below. It opens with a ready-made prompt that explains Tele Stash and guides you through setup, one step at a time.
+
+[![Ask ChatGPT](https://img.shields.io/badge/Ask%20ChatGPT-10A37F?style=for-the-badge&logo=openai&logoColor=white)](https://chatgpt.com/?q=Repository%3A%20https%3A//github.com/heyysam1/Telegram-Drive%0A%0AOpen%20and%20scan%20that%20GitHub%20repository%20first%20%28README.md%2C%20LICENSE%20and%20the%20docs%29.%20You%20are%20my%20setup%20guide%20for%20Tele%20Stash.%20If%20you%20cannot%20open%20the%20link%2C%20say%20so%20and%20ask%20me%20to%20paste%20the%20README%20instead%20of%20guessing.%0AExplain%20in%20simple%20words%20what%20Tele%20Stash%20is%2C%20what%20it%20does%2C%20and%20its%20current%20status.%20Never%20invent%20download%20links%20or%20steps%20that%20are%20not%20in%20the%20repo.%0AThen%20ask%20my%20operating%20system%20%28Windows%2C%20macOS%2C%20Linux%20or%20Android%29%2C%20whether%20I%20have%20a%20Telegram%20account%2C%20and%20my%20experience%20level.%20Guide%20me%20step%20by%20step%2C%20one%20step%20at%20a%20time%2C%20waiting%20for%20me%20to%20confirm%20each%20step%20before%20the%20next.%20Include%20the%20one-time%20Telegram%20API%20setup%20from%20the%20README%20%28my.telegram.org%29%20when%20we%20reach%20first%20login.%0ANever%20ask%20me%20for%20my%20API%20hash%2C%20Telegram%20login%20code%2C%20cloud%20password%2C%20passphrase%20or%20recovery%20material%3B%20secrets%20go%20only%20into%20the%20app%20itself%20or%20my.telegram.org.%0AStart%20now%3A%20explain%20the%20project%20briefly%2C%20then%20ask%20my%20operating%20system.) [![Ask Claude](https://img.shields.io/badge/Ask%20Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.ai/new?q=Repository%3A%20https%3A//github.com/heyysam1/Telegram-Drive%0A%0AOpen%20and%20scan%20that%20GitHub%20repository%20first%20%28README.md%2C%20LICENSE%20and%20the%20docs%29.%20You%20are%20my%20setup%20guide%20for%20Tele%20Stash.%20If%20you%20cannot%20open%20the%20link%2C%20say%20so%20and%20ask%20me%20to%20paste%20the%20README%20instead%20of%20guessing.%0AExplain%20in%20simple%20words%20what%20Tele%20Stash%20is%2C%20what%20it%20does%2C%20and%20its%20current%20status.%20Never%20invent%20download%20links%20or%20steps%20that%20are%20not%20in%20the%20repo.%0AThen%20ask%20my%20operating%20system%20%28Windows%2C%20macOS%2C%20Linux%20or%20Android%29%2C%20whether%20I%20have%20a%20Telegram%20account%2C%20and%20my%20experience%20level.%20Guide%20me%20step%20by%20step%2C%20one%20step%20at%20a%20time%2C%20waiting%20for%20me%20to%20confirm%20each%20step%20before%20the%20next.%20Include%20the%20one-time%20Telegram%20API%20setup%20from%20the%20README%20%28my.telegram.org%29%20when%20we%20reach%20first%20login.%0ANever%20ask%20me%20for%20my%20API%20hash%2C%20Telegram%20login%20code%2C%20cloud%20password%2C%20passphrase%20or%20recovery%20material%3B%20secrets%20go%20only%20into%20the%20app%20itself%20or%20my.telegram.org.%0AStart%20now%3A%20explain%20the%20project%20briefly%2C%20then%20ask%20my%20operating%20system.) [![Ask Perplexity](https://img.shields.io/badge/Ask%20Perplexity-20808D?style=for-the-badge&logo=perplexity&logoColor=white)](https://www.perplexity.ai/search/new?q=Repository%3A%20https%3A//github.com/heyysam1/Telegram-Drive%0A%0AOpen%20and%20scan%20that%20GitHub%20repository%20first%20%28README.md%2C%20LICENSE%20and%20the%20docs%29.%20You%20are%20my%20setup%20guide%20for%20Tele%20Stash.%20If%20you%20cannot%20open%20the%20link%2C%20say%20so%20and%20ask%20me%20to%20paste%20the%20README%20instead%20of%20guessing.%0AExplain%20in%20simple%20words%20what%20Tele%20Stash%20is%2C%20what%20it%20does%2C%20and%20its%20current%20status.%20Never%20invent%20download%20links%20or%20steps%20that%20are%20not%20in%20the%20repo.%0AThen%20ask%20my%20operating%20system%20%28Windows%2C%20macOS%2C%20Linux%20or%20Android%29%2C%20whether%20I%20have%20a%20Telegram%20account%2C%20and%20my%20experience%20level.%20Guide%20me%20step%20by%20step%2C%20one%20step%20at%20a%20time%2C%20waiting%20for%20me%20to%20confirm%20each%20step%20before%20the%20next.%20Include%20the%20one-time%20Telegram%20API%20setup%20from%20the%20README%20%28my.telegram.org%29%20when%20we%20reach%20first%20login.%0ANever%20ask%20me%20for%20my%20API%20hash%2C%20Telegram%20login%20code%2C%20cloud%20password%2C%20passphrase%20or%20recovery%20material%3B%20secrets%20go%20only%20into%20the%20app%20itself%20or%20my.telegram.org.%0AStart%20now%3A%20explain%20the%20project%20briefly%2C%20then%20ask%20my%20operating%20system.) [![Ask Grok](https://img.shields.io/badge/Ask%20Grok-000000?style=for-the-badge&logo=x&logoColor=white)](https://grok.com/?q=Repository%3A%20https%3A//github.com/heyysam1/Telegram-Drive%0A%0AOpen%20and%20scan%20that%20GitHub%20repository%20first%20%28README.md%2C%20LICENSE%20and%20the%20docs%29.%20You%20are%20my%20setup%20guide%20for%20Tele%20Stash.%20If%20you%20cannot%20open%20the%20link%2C%20say%20so%20and%20ask%20me%20to%20paste%20the%20README%20instead%20of%20guessing.%0AExplain%20in%20simple%20words%20what%20Tele%20Stash%20is%2C%20what%20it%20does%2C%20and%20its%20current%20status.%20Never%20invent%20download%20links%20or%20steps%20that%20are%20not%20in%20the%20repo.%0AThen%20ask%20my%20operating%20system%20%28Windows%2C%20macOS%2C%20Linux%20or%20Android%29%2C%20whether%20I%20have%20a%20Telegram%20account%2C%20and%20my%20experience%20level.%20Guide%20me%20step%20by%20step%2C%20one%20step%20at%20a%20time%2C%20waiting%20for%20me%20to%20confirm%20each%20step%20before%20the%20next.%20Include%20the%20one-time%20Telegram%20API%20setup%20from%20the%20README%20%28my.telegram.org%29%20when%20we%20reach%20first%20login.%0ANever%20ask%20me%20for%20my%20API%20hash%2C%20Telegram%20login%20code%2C%20cloud%20password%2C%20passphrase%20or%20recovery%20material%3B%20secrets%20go%20only%20into%20the%20app%20itself%20or%20my.telegram.org.%0AStart%20now%3A%20explain%20the%20project%20briefly%2C%20then%20ask%20my%20operating%20system.) [![Ask Google AI Studio](https://img.shields.io/badge/Ask%20Google%20AI%20Studio-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://aistudio.google.com/prompts/new_chat?prompt=Repository%3A%20https%3A//github.com/heyysam1/Telegram-Drive%0A%0AOpen%20and%20scan%20that%20GitHub%20repository%20first%20%28README.md%2C%20LICENSE%20and%20the%20docs%29.%20You%20are%20my%20setup%20guide%20for%20Tele%20Stash.%20If%20you%20cannot%20open%20the%20link%2C%20say%20so%20and%20ask%20me%20to%20paste%20the%20README%20instead%20of%20guessing.%0AExplain%20in%20simple%20words%20what%20Tele%20Stash%20is%2C%20what%20it%20does%2C%20and%20its%20current%20status.%20Never%20invent%20download%20links%20or%20steps%20that%20are%20not%20in%20the%20repo.%0AThen%20ask%20my%20operating%20system%20%28Windows%2C%20macOS%2C%20Linux%20or%20Android%29%2C%20whether%20I%20have%20a%20Telegram%20account%2C%20and%20my%20experience%20level.%20Guide%20me%20step%20by%20step%2C%20one%20step%20at%20a%20time%2C%20waiting%20for%20me%20to%20confirm%20each%20step%20before%20the%20next.%20Include%20the%20one-time%20Telegram%20API%20setup%20from%20the%20README%20%28my.telegram.org%29%20when%20we%20reach%20first%20login.%0ANever%20ask%20me%20for%20my%20API%20hash%2C%20Telegram%20login%20code%2C%20cloud%20password%2C%20passphrase%20or%20recovery%20material%3B%20secrets%20go%20only%20into%20the%20app%20itself%20or%20my.telegram.org.%0AStart%20now%3A%20explain%20the%20project%20briefly%2C%20then%20ask%20my%20operating%20system.)
+
+### Others: copy this prompt
+
+> [!TIP]
+> You do not need to edit this prompt. Copy it as it is and paste it into any AI.
+
+1. Click the **copy button** at the top-right corner of the box below.
+2. Paste it into your AI chat and press send.
+
+```text
+Repository: https://github.com/heyysam1/Telegram-Drive
+
+Open and scan that GitHub repository first (README.md, LICENSE and the docs). You are my setup guide for Tele Stash. If you cannot open the link, say so and ask me to paste the README instead of guessing.
+Explain in simple words what Tele Stash is, what it does, and its current status. Never invent download links or steps that are not in the repo.
+Then ask my operating system (Windows, macOS, Linux or Android), whether I have a Telegram account, and my experience level. Guide me step by step, one step at a time, waiting for me to confirm each step before the next. Include the one-time Telegram API setup from the README (my.telegram.org) when we reach first login.
+Never ask me for my API hash, Telegram login code, cloud password, passphrase or recovery material; secrets go only into the app itself or my.telegram.org.
+Start now: explain the project briefly, then ask my operating system.
+```
 
 ## Contents
 
+- [Ask an AI for setup help](#new-here-ask-an-ai-to-explain-and-set-it-up-for-you)
 - [Download and install](#download-and-install)
+- [API setup](#api-setup-first-login)
 - [First-time setup](#first-time-setup)
 - [Features](#features)
 - [Screenshots](#screenshots)
@@ -53,11 +76,11 @@ Telegram Drive turns Telegram's familiar file storage into a focused, desktop-st
 | **Desktop integrations** | Folder Sync, local REST API, WebDAV, local share links, tray controls, and native notifications |
 | **Privacy** | Local configuration and caches, opt-in crash reporting, loopback-only local servers, and no separate file relay |
 | **Languages** | 24 selectable locales plus automatic system-language selection |
-| **Price** | Every feature is free; an optional one-time $5 supporter license removes sponsor placements for life on up to three supported devices total |
+| **Price** | Completely free, with every feature included and no ads |
 
 ## Download and install
 
-[Latest stable desktop release](https://github.com/caamer20/Telegram-Drive/releases/latest) opens the published GitHub release. Choose the asset for your platform below. This source tree targets desktop **4.7.1** and may be ahead of the published installers. Android / Google TV **4.1.3** ships separately.
+[Latest stable desktop release](https://github.com/heyysam1/Telegram-Drive/releases/latest) opens the published GitHub release. Choose the asset for your platform below. This source tree targets desktop **4.7.1** and may be ahead of the published installers. Android / Google TV **4.1.3** ships separately.
 
 | Platform | Download | Notes |
 | --- | --- | --- |
@@ -65,29 +88,66 @@ Telegram Drive turns Telegram's familiar file storage into a focused, desktop-st
 | **macOS — Apple Silicon** | Apple Silicon disk image (`_aarch64.dmg`) | For M-series Macs |
 | **macOS — Intel** | Intel disk image (`_x64.dmg`) | For Intel-based Macs |
 | **Linux x64** | AppImage, Debian (`.deb`), RPM (`.rpm`) or Arch (`.pkg.tar.zst`) | Choose your distribution. Arch updates remain managed by pacman. |
-| **Android phones and tablets** | [Signed universal APK](https://github.com/caamer20/Telegram-Drive/releases/download/Androidv4.1.3/Telegram-Drive-v4.1.3-android-universal.apk) | Android 7.0 or newer; supports ARM64, ARMv7, x86, and x86_64 |
-| **Android TV / Google TV** | [Signed TV-compatible APK](https://github.com/caamer20/Telegram-Drive/releases/download/Androidv4.1.3/Telegram-Drive-v4.1.3-android-universal.apk) | The same universal package includes the TV launcher and remote navigation |
+| **Android phones and tablets** | [Releases page](https://github.com/heyysam1/Telegram-Drive/releases) | Android 7.0 or newer; supports ARM64, ARMv7, x86, and x86_64 |
+| **Android TV / Google TV** | [Releases page](https://github.com/heyysam1/Telegram-Drive/releases) | The same universal package includes the TV launcher and remote navigation |
 
-The new desktop workspace adds collections, saved searches, a media timeline, Continue Watching, offline trip packs, transfer activity, storage controls, cleanup, and sync previews. Android 4.1.3 is available for phones, tablets, and TV. Install the signed APK over your existing app to preserve its data and activation.
+The new desktop workspace adds collections, saved searches, a media timeline, Continue Watching, offline trip packs, transfer activity, storage controls, cleanup, and sync previews. Android 4.1.3 is available for phones, tablets, and TV. Install the signed APK over your existing app to preserve its data.
 
 Desktop release assets also include updater/signature sidecars where applicable. Download installers only from this repository's GitHub Releases page. See the [Linux packaging and rendering guide](Docs/LINUX_PACKAGING.md) for Arch installation, updater ownership, diagnostics, and AppImage safe mode.
 
-## First-time setup
+## API setup (first login)
 
-Telegram requires third-party clients to use an application API ID and API hash. Telegram Drive does not provide shared credentials.
+Tele Stash needs your own Telegram API ID and API hash. This is a one-time setup. You do not need to do it again on the same device.
 
-1. Sign in at [my.telegram.org](https://my.telegram.org) and open **API development tools**.
-2. Create a Telegram application and copy its `api_id` and `api_hash`.
-3. Install and open Telegram Drive, then enter those credentials locally.
-4. Sign in with your phone number and the code from Telegram. On desktop, you can also scan a QR code. Enter your Telegram cloud password if prompted.
-5. Open **Saved Messages** or select/create Telegram channels to use as folders.
+### Step 1: Get your API ID and API hash
+
+1. Open [my.telegram.org](https://my.telegram.org) in your browser.
+2. Type your phone number with the country code (for example, `+880...` for Bangladesh), then click **Next**.
+3. Telegram will send a confirmation code to your Telegram app. Type that code on the website and click **Sign In**.
+4. Click **API development tools**.
+5. If you have not created an app before, fill in the form:
+   - **App title:** any name you like, for example `Tele Stash`
+   - **Short name:** any short name with letters only, for example `telestash`
+   - **Platform:** choose **Desktop**
+   - The other fields can stay empty.
+6. Click **Create application**.
+7. The page will show your **App api_id** (a number) and **App api_hash** (a long text). Keep this page open.
+
+> If you already created an app before, just open **API development tools** again. Your existing `api_id` and `api_hash` will be shown there. You do not need to create a new one.
+
+### Step 2: Paste them into Tele Stash
+
+1. Open Tele Stash. The login screen will ask for the API ID and API hash.
+2. Copy the **api_id** from the website and paste it into the **API ID** field in the app.
+3. Copy the **api_hash** from the website and paste it into the **API Hash** field in the app.
+4. Click **Continue** (or **Save**).
+
+### Step 3: Log in with your phone number
+
+1. Type your phone number with the country code (for example, `+880...`).
+2. Click **Send Code** (or **Continue**).
+3. Telegram will send a login code to your Telegram app on your phone.
+4. Type that code in Tele Stash.
+5. If your Telegram account has a cloud password (two-step verification), type that password too.
+
+That is all. After this first login, Tele Stash remembers your session, so you will not need the API ID, API hash, or login code again unless you log out.
 
 > [!WARNING]
-> Treat the API hash, Telegram login codes, session data, encryption credentials, REST keys, and WebDAV links as secrets. Do not paste them into issues, logs, screenshots, or support messages.
+> Your API hash and login codes are secret. Never share them with anyone, and do not paste them into issues, logs, screenshots, or support messages. Anyone who has them can try to access your Telegram account.
+
+## First-time setup
+
+After logging in:
+
+1. Open **Saved Messages**, or select or create a Telegram channel to use as your main folder.
+2. If you do not want to use Saved Messages, create one private channel and keep all your files there. You can make folders inside it.
+
+> [!WARNING]
+> Treat session data, encryption credentials, REST keys, and WebDAV links as secrets too. Do not paste them into issues, logs, screenshots, or support messages.
 
 ## How it works
 
-Telegram Drive uses Telegram's MTProto API for authentication and file operations:
+Tele Stash uses Telegram's MTProto API for authentication and file operations:
 
 - **Saved Messages** appears as the main personal storage location.
 - Telegram **channels** created or selected by the app can appear as folders.
@@ -131,7 +191,7 @@ The application caps a Telegram object at exactly **2,000,000,000 bytes**. Encry
 - Video playback with seeking, HLS/fMP4 streaming, remuxing/transcoding fallbacks, and cache recovery for supported plaintext media.
 - Desktop MP4/M4V/MOV uploads in Media mode attach a locally generated JPEG preview and video dimensions/duration. Windows uses its native media decoder first; macOS/Linux need FFmpeg. If decoding is unavailable, choose File mode. Original video bytes are preserved; immediate streaming requires early MP4 metadata.
 - Native Android playback with system media controls, resume, subtitle/audio-track selection, playback speed, and Picture-in-Picture where supported.
-- Browse and extract ZIP and 7z archives, including extraction back into Telegram Drive where supported. Download RAR and TAR archives or open them in an external app.
+- Browse and extract ZIP and 7z archives, including extraction back into Tele Stash where supported. Download RAR and TAR archives or open them in an external app.
 - Offline preview-cache controls for recently viewed standard files.
 - Recorded plain previews, thumbnails and ready offline copies from 3.9.x retain external opening after an update. The first open verifies and registers each private cache file; arbitrary files and edited copies remain refused.
 
@@ -142,11 +202,11 @@ Some media depends on operating-system codec support or FFmpeg. Supported protec
 - Password-protected local download links with optional expiration, listing, and revocation.
 - Native Telegram message links for files in public channels.
 - An opt-in desktop REST API for programmatic file, folder, bulk, storage, thumbnail, and media operations.
-- Opt-in desktop WebDAV access for mounting Telegram Drive in compatible file managers.
-- Optional, passphrase-encrypted settings backup through the user's own Telegram Saved Messages. Credentials, API/WebDAV keys, supporter activation, proxy details, and file data are excluded.
+- Opt-in desktop WebDAV access for mounting Tele Stash in compatible file managers.
+- Optional, passphrase-encrypted settings backup through the user's own Telegram Saved Messages. Credentials, API/WebDAV keys, proxy details, and file data are excluded.
 
 > [!NOTE]
-> REST, WebDAV, and Telegram Drive share links are served by the running desktop application. They are not hosted public internet links. Keep the app open, do not forward its local ports, and protect every generated password, key, and capability URL.
+> REST, WebDAV, and Tele Stash share links are served by the running desktop application. They are not hosted public internet links. Keep the app open, do not forward its local ports, and protect every generated password, key, and capability URL.
 
 ### Personalization, language, and network controls
 
@@ -168,13 +228,13 @@ Screenshots show representative workflows; small details may change between rele
 
 | Folder and list management | Video playback |
 | --- | --- |
-| ![Telegram Drive desktop folder list](Docs/assets/folders.webp) | ![Telegram Drive desktop video player](Docs/assets/video.webp) |
+| ![Tele Stash desktop folder list](Docs/assets/folders.webp) | ![Tele Stash desktop video player](Docs/assets/video.webp) |
 
 ### Android
 
 | Files | Transfer queue |
 | --- | --- |
-| ![Telegram Drive Android file list](Docs/assets/android-folders.webp) | ![Telegram Drive Android transfer queue](Docs/assets/android-transfers.webp) |
+| ![Tele Stash Android file list](Docs/assets/android-folders.webp) | ![Tele Stash Android transfer queue](Docs/assets/android-transfers.webp) |
 
 Additional desktop and mobile captures are available in the [`screenshots`](screenshots/) directory.
 
@@ -198,7 +258,7 @@ Folder Sync is disabled until enabled in **Settings → Folder Sync**. Read the 
 
 See the [frozen format specification](Docs/TDENC2_FORMAT.md) and [recovery drill](Docs/ENCRYPTION_RECOVERY_DRILL.md).
 
-Telegram Drive includes opt-in encrypted transfers using the versioned **TDENC2** envelope. Standard uploads remain the default. Encryption can be selected as a default for future uploads or chosen for an individual upload.
+Tele Stash includes opt-in encrypted transfers using the versioned **TDENC2** envelope. Standard uploads remain the default. Encryption can be selected as a default for future uploads or chosen for an individual upload.
 
 | Mode | Protection | Required to unlock |
 | --- | --- | --- |
@@ -210,7 +270,7 @@ Telegram Drive includes opt-in encrypted transfers using the versioned **TDENC2*
 The implementation provides streaming XChaCha20-Poly1305 encryption before upload, authenticated streaming downloads, optional protection of the original filename and MIME type, vault auto-lock controls, recovery-bundle export/import, per-file state badges, and encryption-aware transfer queues.
 
 > [!CAUTION]
-> **Telegram Drive cannot recover, reset, or reconstruct a lost vault passphrase, file passphrase, encryption key, or unusable recovery bundle.** Protect and test your recovery material and keep an independent backup of important files. Lost credentials or damaged recovery material can make encrypted data permanently unrecoverable.
+> **Tele Stash cannot recover, reset, or reconstruct a lost vault passphrase, file passphrase, encryption key, or unusable recovery bundle.** Protect and test your recovery material and keep an independent backup of important files. Lost credentials or damaged recovery material can make encrypted data permanently unrecoverable.
 
 The encryption design and implementation have **not received an independent security audit**. Use isolated test data first. This frozen-format beta is not a substitute for a tested backup strategy.
 
@@ -240,14 +300,12 @@ TDENC2-protected audio, video, and PDF content can stream in supported in-app vi
 - The REST API stores only a hash of its generated key; the plaintext key is shown once.
 - WebDAV capability links are shown once and can be revoked by regeneration.
 - Proxy credentials use the operating system's secure credential manager.
-- Free builds can contact the sponsor provider. See the [sponsor disclosure](PRIVACY.md) for network and browser information it may receive.
-- Optional supporter verification receives no Telegram credentials or file activity and does not create a purchaser email profile.
 
 Read the complete [Privacy Policy](PRIVACY.md), [WebDAV guide](WEBDAV_GUIDE.md), and [REST API reference](REST_API_Documentation.md).
 
 ## Languages
 
-Telegram Drive supports a **System** language preference and these 24 selectable locales:
+Tele Stash supports a **System** language preference and these 24 selectable locales:
 
 | | | | |
 | --- | --- | --- | --- |
@@ -258,28 +316,15 @@ Telegram Drive supports a **System** language preference and these 24 selectable
 | Bengali (Bangladesh) | Indonesian | Filipino (Philippines) | Turkish |
 | Thai (Thailand) | Japanese | Korean | Vietnamese |
 
-Locale selection and formatting are production-supported. Authentication, encryption, desktop supporter copy and visible data arrays use canonical translations, and the eleven large locales have zero copied-English findings. Mobile follow-up changes remain local under the owner’s pre-commit hook. Noncritical English copy and full native-language, legal-copy, RTL, long-string, CJK and device review remain outstanding; see [the measured locale review](Docs/LOCALIZATION_BUDGET_REVIEW.md).
+Locale selection and formatting are production-supported. Authentication, encryption and visible data arrays use canonical translations, and the eleven large locales have zero copied-English findings. Mobile follow-up changes remain local under the owner’s pre-commit hook. Noncritical English copy and full native-language, legal-copy, RTL, long-string, CJK and device review remain outstanding; see [the measured locale review](Docs/LOCALIZATION_BUDGET_REVIEW.md).
 
-## Optional $5 lifetime ad-free supporter license
-
-Every Telegram Drive feature is available to non-paying users. Supported desktop and Android builds offer an optional **$5.00 USD Lifetime Ad-Free Supporter License** that removes sponsor placements on up to three supported Windows, macOS, Linux, or Android devices in total after one verified PayPal payment.
-
-- It is a one-time purchase, **not a subscription**.
-- Existing purchasers are not required to pay again after normal application updates.
-- Active and offline-grace entitlements keep sponsor placements hidden.
-- Reinstallation or another device can be restored with the recovery code, subject to the three-device allowance.
-- Checkout is available only inside **Settings → Privacy → Supporter**.
-- Payment does not create a Telegram Drive account or purchaser email profile.
-
-> [!WARNING]
-> Save the recovery code shown after activation. Payment alone does not bypass verification. Refunds are not automatic or guaranteed except where required by law. A refund, payment reversal, chargeback, or upheld dispute revokes the associated ad-free entitlement. Read the [Supporter Terms](SUPPORTER_TERMS.md) before paying.
 
 ## Android and Google TV (signed APK)
 
 The Android build is currently distributed separately from the desktop release as a signed sideload release. It is not available through Google Play.
 
-1. Open the [Android / Android TV 4.1.3 release](https://github.com/caamer20/Telegram-Drive/releases/tag/Androidv4.1.3).
-2. Download the signed universal Android APK listed in that release.
+1. Open the [Releases page](https://github.com/heyysam1/Telegram-Drive/releases).
+2. Download the signed universal Android APK listed in the Android release, if one is published there.
 3. On Android, allow **Install unknown apps** for the browser or file manager you used.
 4. Open the APK and choose **Install**.
 5. Enter your own Telegram API ID and API hash on first launch.
@@ -291,7 +336,7 @@ Android requirements and notes:
 - Google TV users can transfer the APK to the television or install it with ADB:
 
   ```bash
-  adb install -r Telegram-Drive-v4.1.3-android-universal.apk
+  adb install -r Tele-Stash-android-universal.apk
   ```
 
 - Android validates the package signature during installation. Future compatible updates must use the same signing identity.
@@ -315,7 +360,7 @@ Do not expose these ports to a LAN or the internet. See the [REST API endpoint r
 | Document | Purpose |
 | --- | --- |
 | [Changelog](CHANGELOG.md) | Release notes, compatibility information, and upgrade history |
-| [Privacy Policy](PRIVACY.md) | Local data, Telegram data flow, crash reporting, sponsors, sharing, and supporter privacy |
+| [Privacy Policy](PRIVACY.md) | Local data, Telegram data flow, crash reporting and sharing |
 | [Verified file exports](Docs/VERIFIED_FILE_EXPORTS.md) | Keep a local copy and recover it before signing in |
 | [Transfer and vault troubleshooting](Docs/TRANSFER_AND_VAULT_TROUBLESHOOTING.md) | Preserve encrypted files, check Telegram waits and report problems safely |
 | [Incident and release recovery](Docs/INCIDENT_AND_RELEASE_RECOVERY.md) | Operational owners, containment, safe recovery and evidence for resuming release |
@@ -327,15 +372,11 @@ Do not expose these ports to a LAN or the internet. See the [REST API endpoint r
 | [REST API reference](REST_API_Documentation.md) | Authentication, endpoints, request examples, and error responses |
 | [Linux packaging guide](Docs/LINUX_PACKAGING.md) | Linux formats, Arch installation, rendering safe mode, diagnostics, and release safeguards |
 | [Linux/Arch implementation plan](Docs/LINUX_ARCH_IMPLEMENTATION_PLAN.md) | Design decisions, compatibility rules, release gates, acceptance matrix, and rollback |
-| [Supporter Terms](SUPPORTER_TERMS.md) | Activation, recovery, device allowance, refunds, availability, and privacy |
 
 ### Maintainer and release documentation
 
 | Document | Purpose |
 | --- | --- |
-| [Supporter license invariants](SUPPORTER_LICENSE_INVARIANTS.md) | Protected $5 lifetime-license compatibility contract and required verification |
-| [Supporter service operations](SUPPORTER_SERVICE.md) | Worker, PayPal, D1, secure configuration, and release checks |
-| [Supporter backup and recovery](SUPPORTER_BACKUP_RECOVERY.md) | D1 backup provisioning, restore drills, and production recovery |
 | [Android and Google TV release runbook](Docs/ANDROID_SIDELOAD_RELEASE.md) | Signing, packaging, acceptance, and sideload-release checks |
 | [Desktop code signing](Docs/CODE_SIGNING.md) | macOS notarization and Windows Authenticode settings, and first-signed-release acceptance |
 
@@ -364,7 +405,7 @@ Common requirements:
 ### Install and run
 
 ```bash
-git clone https://github.com/caamer20/Telegram-Drive.git
+git clone https://github.com/heyysam1/Telegram-Drive.git
 cd Telegram-Drive/app
 npm ci
 npm run tauri dev
@@ -401,34 +442,17 @@ The application is built with Tauri 2, Rust, React 19, TypeScript, Tailwind CSS 
 
 ## Support and community
 
-- Report reproducible, non-sensitive problems through [GitHub Issues](https://github.com/caamer20/Telegram-Drive/issues).
-- Use [GitHub Discussions](https://github.com/caamer20/Telegram-Drive/discussions) for questions, ideas, and general feedback.
+- Report reproducible, non-sensitive problems through [GitHub Issues](https://github.com/heyysam1/Telegram-Drive/issues).
+- Use [GitHub Discussions](https://github.com/heyysam1/Telegram-Drive/discussions) for questions, ideas, and general feedback.
 - Never include Telegram credentials, session data, payment identifiers, recovery codes, encryption keys, private filenames, or file contents in a public report.
 - For a sensitive security report, follow the private-disclosure guidance in the [Security Policy](SECURITY.md).
 
-Direct cryptocurrency tips help support development but **do not** activate the lifetime ad-free entitlement:
-
-<div align="center">
-
-<a href="litecoin:ltc1q6wkr5ac4u0pxx4hx7xgwn0gsaku25ws0df73rp">
-  <img src="https://img.shields.io/badge/Donate-LTC-345D9D?style=for-the-badge&logo=litecoin&logoColor=white" alt="Donate Litecoin">
-</a>
-
-`ltc1q6wkr5ac4u0pxx4hx7xgwn0gsaku25ws0df73rp`
-
-<a href="bitcoin:bc1q5pt7m2fk6w0dzsnf6vvd5k6nw5k44785286ujy">
-  <img src="https://img.shields.io/badge/Donate-BTC-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Donate Bitcoin">
-</a>
-
-`bc1q5pt7m2fk6w0dzsnf6vvd5k6nw5k44785286ujy`
-
-</div>
 
 ---
 
 <div align="center">
 
-Telegram Drive is not affiliated with Telegram FZ-LLC. Use the application responsibly and in accordance with Telegram's terms and applicable law.
+Tele Stash is not affiliated with Telegram FZ-LLC. Use the application responsibly and in accordance with Telegram's terms and applicable law.
 
 </div>
 
@@ -438,4 +462,4 @@ With TV directional navigation, arrows edit a focused native field. After finish
 
 ## License
 
-Copyright © 2026 Cameron Amer. Telegram Drive is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Third-party components retain their own licenses. The optional lifetime ad-free entitlement is described in the [Supporter Terms](SUPPORTER_TERMS.md).
+Tele Stash is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Third-party components retain their own licenses.
