@@ -1166,16 +1166,6 @@ select:is(.app-select, .settings-select):focus-visible {
   min-width: 9rem;
 }
 
-.tv-sponsor-placement {
-  bottom: 8rem !important;
-  left: 2rem !important;
-  right: 2rem !important;
-}
-
-.tv-sponsor-placement #adsterra-banner-container {
-  border-radius: 0.75rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tv-shell button:focus-visible,
   .tv-shell a[href]:focus-visible,
