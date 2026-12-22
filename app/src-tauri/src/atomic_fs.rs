@@ -51,8 +51,8 @@ pub(crate) fn write_private_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> 
     }
 }
 
-/// Supporter receipts require confirmed durability before acknowledgement.
-/// Preserve their separate save, commit and directory-sync errors.
+/// Callers that acknowledge durable state need confirmed durability first.
+/// Preserve the separate save, commit and directory-sync errors for them.
 pub(crate) fn write_private_atomic_with_stage(
     path: &Path,
     bytes: &[u8],

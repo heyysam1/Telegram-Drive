@@ -45,8 +45,6 @@ export interface Settings {
   crashReportingConsentSeen: boolean;
   crashReportingConsentId?: string;
   telegramSettingsSyncEnabled: boolean;
-  supporterMode: boolean;
-  supporterPromptLastShownAt: number;
   driveTourSeen: boolean;
   driveGuideByAccount: Record<string, DriveGuideAccountProgress>;
   showExistingFolderTip: boolean;

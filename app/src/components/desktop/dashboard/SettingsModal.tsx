@@ -1,15 +1,14 @@
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, RotateCcw, Globe, Key, Check, Shield, Gauge, Link, Info, Palette, Search, Bug, FolderSync } from 'lucide-react';
+import { X, RotateCcw, Globe, Check, Shield, Gauge, Link, Info, Palette, Search, Bug, FolderSync } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
-import { useSupporter } from '../../../context/SupporterContext';
 import { useSettings } from '../../../context/SettingsContext';
 import { useTranslation } from 'react-i18next';
 import { version as appVersion } from '../../../../package.json';
 import { useModalFocus } from '../../../hooks/useModalFocus';
 import { AccessTransparencyDialog, type LocalAccessService } from '../../shared/AccessTransparencyDialog';
-import { AboutSettingsTab, AdvancedSettingsTab, EncryptionSettingsTab, LicenseSettingsTab, PrivacySettingsTab, ThemeSettingsTab } from './settings/SettingsTabs';
+import { AboutSettingsTab, AdvancedSettingsTab, EncryptionSettingsTab, PrivacySettingsTab, ThemeSettingsTab } from './settings/SettingsTabs';
 import { SyncSettingsPanel } from '../sync/SyncSettingsPanel';
 import { applyProxySettings, applyVpnSettings } from '../../../services/networkSettings';
 import { useMotionPolicy } from '../../../context/MotionContext';
@@ -22,7 +21,6 @@ interface SettingsModalProps {
     isOpen: boolean;
     onClose: () => void;
     initialTab?: SettingsTab;
-    focusSupporter?: boolean;
 }
 
 const GeneralSettingsTab = lazy(() => import('./settings/SettingsTabs/GeneralSettingsTab'));
@@ -32,20 +30,17 @@ const ProxySettingsTab = lazy(() => import('./settings/SettingsTabs/ProxySetting
 const VpnSettingsTab = lazy(() => import('./settings/SettingsTabs/VpnSettingsTab'));
 const SettingsControlSearch = lazy(() => import('./settings/SettingsControlSearch'));
 
-export type SettingsTab = 'general' | 'privacy' | 'license' | 'advanced' | 'webdav' | 'themes' | 'proxy' | 'vpn' | 'encryption' | 'sharing' | 'sync' | 'about';
+export type SettingsTab = 'general' | 'privacy' | 'advanced' | 'webdav' | 'themes' | 'proxy' | 'vpn' | 'encryption' | 'sharing' | 'sync' | 'about';
 
 export function SettingsModal(props: SettingsModalProps) {
     return <OwnedSettingsModal key={props.ownerId ?? 'signed-out'} {...props} />;
 }
 
-function OwnedSettingsModal({ ownerId, isOpen, onClose, initialTab = 'general', focusSupporter = false }: SettingsModalProps) {
+function OwnedSettingsModal({ ownerId, isOpen, onClose, initialTab = 'general' }: SettingsModalProps) {
     const { settings, updateSetting, updateSettings, setCrashReportingConsent, resetSettings, isLoaded, persistenceStatus } = useSettings();
     const { reducedMotion, transition } = useMotionPolicy();
     const { t } = useTranslation();
-    const { status: supporterStatus } = useSupporter();
-    const tabLabel = (tab: SettingsTab) => tab === 'license'
-        ? t(supporterStatus.ad_free ? 'supporter_license.purchased_title' : 'supporter_license.nav_title')
-        : t(`settings.tab_${tab}`);
+    const tabLabel = (tab: SettingsTab) => t(`settings.tab_${tab}`);
     const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
     const [settingsSearch, setSettingsSearch] = useState('');
     const categoryGroups = [
@@ -53,7 +48,7 @@ function OwnedSettingsModal({ ownerId, isOpen, onClose, initialTab = 'general', 
         [t('ui_copy.nav_security'), [['privacy', Bug, 'Privacy telemetry crash reports consent'], ['encryption', Shield, 'Encryption vault security auto lock']] as const],
         [t('ui_copy.nav_connections'), [['sync', FolderSync, 'Folder sync local directories Telegram channels'], ['sharing', Link, 'Sharing links local server']] as const],
         [t('settings.tab_advanced'), [['advanced', Gauge, 'REST API proxy VPN WebDAV network integration Finder token port']] as const],
-        [t('ui_copy.nav_support'), [['license', Key, 'Supporter lifetime license ad-free ads $5 PayPal recovery purchase'], ['about', Info, 'About diagnostics version updates']] as const],
+        [t('ui_copy.nav_support'), [['about', Info, 'About diagnostics version updates']] as const],
     ] as const;
     const matchesCategory = (key: SettingsTab, keywords: string) =>
         `${key} ${keywords} ${tabLabel(key)}`.toLowerCase().includes(settingsSearch.trim().toLowerCase());
@@ -75,25 +70,6 @@ function OwnedSettingsModal({ ownerId, isOpen, onClose, initialTab = 'general', 
             setSessionId(sessionId + 1);
         }
     }
-    useEffect(() => {
-        const container = modalRef.current;
-        if (!isOpen || activeTab !== 'license' || !focusSupporter || !container) return;
-        let frame = 0;
-        const focusSection = () => {
-            const section = container.querySelector<HTMLElement>('#desktop-supporter-section');
-            if (!section) return;
-            observer.disconnect();
-            frame = window.requestAnimationFrame(() => {
-                section.scrollIntoView({ block: 'start' });
-                section.focus({ preventScroll: true });
-            });
-        };
-        // The license section is loaded on demand, so it may mount after the tab.
-        const observer = new MutationObserver(focusSection);
-        observer.observe(container, { childList: true, subtree: true });
-        focusSection();
-        return () => { observer.disconnect(); window.cancelAnimationFrame(frame); };
-    }, [activeTab, focusSupporter, isOpen]);
     const [networkApplyFailed, setNetworkApplyFailed] = useState<{ proxy: 'apply' | 'legacy' | null; vpn: boolean }>({ proxy: null, vpn: false });
     const [networkRetry, setNetworkRetry] = useState(0);
     const networkSettingsReady = isLoaded && persistenceStatus !== 'loading' && persistenceStatus !== 'error';
@@ -221,7 +197,7 @@ function OwnedSettingsModal({ ownerId, isOpen, onClose, initialTab = 'general', 
                             <SettingsSession key={sessionId}>
                                 <AnimatePresence mode="sync" initial={false}>
                                     <MotionPane key={activeTab} settingsPane={activeTab} label={tabLabel(activeTab)} className="w-full">
-                                        {activeTab !== 'license' && <h3 className="mb-4 text-app-title font-semibold text-app-text">{tabLabel(activeTab)}</h3>}
+                                        <h3 className="mb-4 text-app-title font-semibold text-app-text">{tabLabel(activeTab)}</h3>
 
                                         <LazyFeatureBoundary>
                                             {activeTab === 'general' && (
@@ -242,7 +218,6 @@ function OwnedSettingsModal({ ownerId, isOpen, onClose, initialTab = 'general', 
                                             {activeTab === 'sharing' && (
                                                 <SharingSettingsTab ownerId={ownerId} globalDomain={globalDomain} setGlobalDomain={setGlobalDomain} />
                                             )}
-                                            {activeTab === 'license' && <LicenseSettingsTab />}
 
                                             {activeTab === 'privacy' && (
                                                 <PrivacySettingsTab

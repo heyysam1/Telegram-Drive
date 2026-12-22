@@ -395,37 +395,6 @@ fn profile_sign_out_preserves_other_sessions_and_retains_only_its_own_vault_on_r
     app.stop();
 }
 
-#[actix_web::test]
-async fn profile_switch_and_removal_preserve_device_activation_and_recovery_receipt() {
-    let (fixture, root) = install_legacy();
-    let (token, port, server) = super::start_receipt_fixture(&fixture);
-    actix_web::rt::task::spawn_blocking(move ||{
-        // Use the real app data directory and the existing local checkout
-        // service with its synthetic signing key and credential provider.
-        for file in [super::RECEIPT_FILE,"fixture-verifier.pub"]{
-            fs::copy(fixture.path(file),root.join(file)).unwrap();
-        }
-        let mut app=Backend::start(&fixture.0);
-        app.ok(action("boot"));
-        let poll=json!({"command":"supporter_local_receipt","action":"poll","integrationProfile":true,"port":port});
-        assert_eq!(app.ok(poll),true);
-        let entitlement=root.join(super::RECEIPT_FILE);
-        let bytes=fs::read(&entitlement).unwrap();
-        assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap()["entitlement_token"],token);
-        let receipt=json!({"command":"supporter_local_receipt","action":"read","integrationProfile":true});
-        let original=app.ok(receipt.clone());
-        assert_eq!(original["code"],super::RECEIPT_CODE);
-        for request in [action("begin"),action("save_credential"),targeted("authenticate","202"),targeted("switch","101"),targeted("remove","202")] {
-            app.ok(request);
-            assert_eq!(app.ok(receipt.clone()),original);
-            assert_eq!(fs::read(&entitlement).unwrap(),bytes);
-            assert!(!root.join("profiles/202").join(super::RECEIPT_FILE).exists());
-        }
-        app.stop();
-    }).await.unwrap();
-    server.stop(true).await;
-}
-
 #[test]
 fn profile_transition_refuses_settings_sync_before_any_backup_side_effect() {
     let (fixture, root) = install_legacy();

@@ -257,16 +257,14 @@ async fn fixture_qr_sign_in(
     }))
 }
 
-// Run the real settings commands alongside a signed loopback receipt. The
-// integration profile is disposable and neither local server is enabled.
+// Run the real settings commands concurrently. The integration profile is
+// disposable and neither local server is enabled.
 #[cfg(desktop)]
 async fn persist_settings_concurrently(
     app: tauri::AppHandle,
-    root: PathBuf,
     data: PathBuf,
-    request: Value,
 ) -> Result<Value, String> {
-    use crate::commands::{api_settings, supporter, webdav_settings};
+    use crate::commands::{api_settings, webdav_settings};
     api_settings::cmd_update_api_settings(false, 8550, app.clone()).await?;
     webdav_settings::cmd_update_webdav_settings(false, 8551, false, None, app.clone()).await?;
     #[cfg(unix)]
@@ -279,14 +277,12 @@ async fn persist_settings_concurrently(
         }
     }
 
-    let writers = ["rest", "rest", "dav", "dav", "quota", "receipt"];
+    let writers = ["rest", "rest", "dav", "dav", "quota"];
     let ready = Arc::new(std::sync::Barrier::new(writers.len()));
     let mut tasks = tokio::task::JoinSet::new();
     for writer in writers {
         let ready = ready.clone();
         let app = app.clone();
-        let root = root.clone();
-        let request = request.clone();
         tasks.spawn_blocking(move || {
             ready.wait();
             tokio::runtime::Handle::current().block_on(async move {
@@ -302,12 +298,6 @@ async fn persist_settings_concurrently(
                     "quota" => {
                         app.state::<Arc<crate::bandwidth::BandwidthManager>>()
                             .set_limit(131072)?;
-                        None
-                    }
-                    "receipt" => {
-                        if supporter::fixture_local_receipt(&root, &request).await? != true {
-                            return Err("Fixture receipt was not delivered".to_string());
-                        }
                         None
                     }
                     _ => unreachable!(),
@@ -1847,8 +1837,6 @@ impl Driver {
             | "start_media_fixture"
             | "start_stream_server"
             | "api_seed_catalog"
-            | "supporter_local_receipt"
-            | "supporter_verify"
             | "start_webdav"
             | "webdav_expire_root_index"
             | "release_retained_sessions"
@@ -4600,17 +4588,6 @@ impl Driver {
                 }
                 Ok(json!(true))
             }
-            #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
-            "supporter_local_receipt" => {
-                let root = self.profile_root(&request)?;
-                crate::commands::supporter::fixture_local_receipt(&root, &request).await
-            }
-            "supporter_verify" => crate::commands::supporter::verify_issued_token(
-                text(&request, "token")?,
-                text(&request, "devicePublicKey")?,
-                text(&request, "servicePublicKey")?,
-                request["now"].as_i64().ok_or("Missing now")?,
-            ),
             "integration_prepare"
             | "integration_persist_settings"
             | "integration_archive_list"
@@ -4657,7 +4634,7 @@ impl Driver {
                     }
                     #[cfg(desktop)]
                     "integration_persist_settings" => {
-                        persist_settings_concurrently(app, root, data, request).await
+                        persist_settings_concurrently(app, data).await
                     }
                     "integration_multipart_surface" => {
                         on_heap(|| multipart_surfaces::run(app, &request)).await

@@ -38,8 +38,6 @@ test('switching clears old files and binds workspace, cleanup and packs to the n
         { command: 'cmd_switch_profile', args: { ownerId: '202' } },
     ]);
     await openSettings(page);
-    await expect(page.getByRole('button', { name: 'Lifetime license purchased' })).toBeVisible();
-    await expect(page.locator('iframe[title="Sponsored"]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Your library', exact: true }).click();
     const hub = page.getByTestId('workspace-hub');

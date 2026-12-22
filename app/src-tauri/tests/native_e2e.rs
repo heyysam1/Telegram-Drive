@@ -262,74 +262,6 @@ impl Drop for Backend {
     }
 }
 
-const RECEIPT_FILE: &str = "supporter-entitlement-v1.json";
-const RECEIPT_CODE: &str = "TEST-RECEIPT-FOR-DISPOSABLE-DEVICE";
-
-fn start_receipt_fixture(fixture: &Fixture) -> (String, u16, actix_web::dev::ServerHandle) {
-    use actix_web::{web, App, HttpRequest, HttpResponse, HttpServer};
-    use base64::{engine::general_purpose::URL_SAFE_NO_PAD as b64, Engine};
-    use ed25519_dalek::{Signer, SigningKey};
-    use sha2::{Digest, Sha256};
-
-    let signer = SigningKey::from_bytes(&[32; 32]);
-    let device = b64.encode(SigningKey::from_bytes(&[73; 32]).verifying_key().to_bytes());
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_secs() as i64;
-    let header = b64.encode(br#"{"alg":"EdDSA","typ":"TD-SUPPORTER","kid":"v1"}"#);
-    let payload = b64.encode(json!({"iss":"telegram-drive-supporter","aud":"telegram-drive-desktop",
-        "entitlement_id":"test-purchase","device_key_hash":b64.encode(Sha256::digest(device.as_bytes())),
-        "terms_version":"2026-08-11","issued_at":now,"expires_at":now+3600,"offline_until":now+7200}).to_string());
-    let encoded = format!("{header}.{payload}");
-    let token = format!(
-        "{encoded}.{}",
-        b64.encode(signer.sign(encoded.as_bytes()).to_bytes())
-    );
-    let response =
-        json!({"status":"completed","entitlement_token":token,"recovery_code":RECEIPT_CODE});
-    fixture.write(
-        "fixture-verifier.pub",
-        b64.encode(signer.verifying_key().to_bytes()),
-    );
-    fixture.write(
-        RECEIPT_FILE,
-        json!({"device_public_key":device, "checkout_claim_id":"fixture-claim"}).to_string(),
-    );
-    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let root = fixture.0.clone();
-    let server = HttpServer::new(move || {
-        App::new()
-        .app_data(web::Data::new(response.clone()))
-        .app_data(web::Data::new(root.clone()))
-        .route(
-            "/v1/checkout/fixture-claim/status",
-            web::get().to(|req: HttpRequest, body: web::Data<Value>, root: web::Data<PathBuf>| async move {
-                assert_eq!(
-                    req.headers().get("Authorization").unwrap(),
-                    "Bearer fixture-secret"
-                );
-                // The client already loaded the claim. Block only the final
-                // destination so replacement fails after both credential writes.
-                if root.join("block-receipt-commit").exists() {
-                    let path = root.join(RECEIPT_FILE);
-                    std::fs::rename(&path, root.join("saved-receipt")).unwrap();
-                    std::fs::create_dir(&path).unwrap();
-                }
-                HttpResponse::Ok().json(body.get_ref())
-            }),
-        )
-    })
-    .workers(1)
-    .listen(listener)
-    .unwrap()
-    .run();
-    let handle = server.handle();
-    actix_web::rt::spawn(server);
-    (token, port, handle)
-}
-
 fn assert_no_temporary_files(dir: &Path) {
     for item in std::fs::read_dir(dir).unwrap() {
         let path = item.unwrap().path();
@@ -339,18 +271,16 @@ fn assert_no_temporary_files(dir: &Path) {
 
 #[cfg(unix)]
 #[actix_web::test]
-async fn concurrent_settings_and_activation_persist_complete_private_records() {
+async fn concurrent_settings_persist_complete_private_records() {
     use std::os::unix::fs::PermissionsExt;
 
     let fixture = Fixture::new();
     fixture.write(".integration-home", b"");
-    let (token, port, handle) = start_receipt_fixture(&fixture);
     actix_web::rt::task::spawn_blocking(move || {
         let mut app = Backend::start(&fixture.0);
         app.ok(json!({"command":"seed_account","owner":101}));
         app.ok(json!({"command":"integration_prepare"}));
-        let result =
-            app.ok(json!({"command":"integration_persist_settings","action":"poll","port":port}));
+        let result = app.ok(json!({"command":"integration_persist_settings"}));
         let data = Path::new(result["data"].as_str().unwrap());
         assert!(data.starts_with(fixture.0.canonicalize().unwrap()));
         let read = |path: PathBuf| -> Value {
@@ -375,10 +305,6 @@ async fn concurrent_settings_and_activation_persist_complete_private_records() {
             assert!(hashes.contains(hash));
         }
         assert_eq!(read(fixture.path("bandwidth.json"))["limit_bytes"], 131072);
-        let state = read(fixture.path(RECEIPT_FILE));
-        assert!(state["entitlement_token"] == token);
-        assert!(state["checkout_claim_id"].is_null());
-        assert!(!state.to_string().contains(RECEIPT_CODE));
         assert_no_temporary_files(data);
         assert_no_temporary_files(&fixture.0);
         app.stop();
@@ -387,110 +313,10 @@ async fn concurrent_settings_and_activation_persist_complete_private_records() {
             app.ok(json!({"command":"bandwidth_read"}))["limit_bytes"],
             131072
         );
-        let receipt = app.ok(json!({"command":"supporter_local_receipt","action":"read"}));
-        assert!(receipt["code"] == RECEIPT_CODE);
         app.stop();
     })
     .await
     .unwrap();
-    handle.stop(true).await;
-}
-
-#[actix_web::test]
-async fn paid_receipt_survives_restart_until_acknowledged_without_changing_activation() {
-    let fixture = Fixture::new();
-    let (token, port, handle) = start_receipt_fixture(&fixture);
-    let file = RECEIPT_FILE;
-    let receipt_code = RECEIPT_CODE;
-    actix_web::rt::task::spawn_blocking(move || {
-        let mut app = Backend::start(&fixture.0);
-        let read = json!({"command":"supporter_local_receipt", "action":"read"});
-        assert_eq!(
-            app.ok(read.clone()),
-            Value::Null,
-            "old records show no receipt"
-        );
-        let poll = json!({"command":"supporter_local_receipt", "action":"poll", "port":port});
-        std::fs::create_dir(fixture.path("fixture-recovery-code")).unwrap();
-        app.failure(poll.clone());
-        assert!(String::from_utf8(fixture.read(file))
-            .unwrap()
-            .contains("fixture-claim"));
-        std::fs::remove_dir(fixture.path("fixture-recovery-code")).unwrap();
-        std::fs::create_dir(fixture.path("fixture-pending-receipt")).unwrap();
-        assert_eq!(app.ok(poll.clone()), false);
-        let delayed: Value = serde_json::from_slice(&fixture.read(file)).unwrap();
-        assert_eq!(delayed["entitlement_token"], token);
-        assert_eq!(delayed["checkout_claim_id"], "fixture-claim");
-        std::fs::remove_dir(fixture.path("fixture-pending-receipt")).unwrap();
-        // Both credential writes can succeed before the final JSON commit.
-        // Preserve access to the code while the original claim remains retryable.
-        fixture.write("block-receipt-commit", b"");
-        let failed = app.failure(poll.clone());
-        assert!(
-            failed.starts_with("Unable to commit supporter state:"),
-            "{failed}"
-        );
-        std::fs::remove_file(fixture.path("block-receipt-commit")).unwrap();
-        std::fs::remove_dir(fixture.path(file)).unwrap();
-        std::fs::rename(fixture.path("saved-receipt"), fixture.path(file)).unwrap();
-        assert_no_temporary_files(&fixture.0);
-        app.stop();
-        let mut app = Backend::start(&fixture.0);
-        let interrupted = app.ok(read.clone());
-        assert_eq!(interrupted["code"], receipt_code);
-        app.failure(
-            json!({"command":"supporter_local_receipt", "action":"ack", "id":interrupted["id"]}),
-        );
-        assert_eq!(app.ok(read.clone()), interrupted);
-        assert_eq!(app.ok(poll), true);
-        app.stop();
-        let mut app = Backend::start(&fixture.0);
-        let receipt = app.ok(read.clone());
-        assert_eq!(receipt["code"], receipt_code);
-        let pending: Value = serde_json::from_slice(&fixture.read(file)).unwrap();
-        assert_eq!(pending["entitlement_token"], token);
-        assert!(pending["checkout_claim_id"].is_null());
-        assert!(!String::from_utf8(fixture.read(file))
-            .unwrap()
-            .contains(receipt_code));
-        app.failure(json!({"command":"supporter_local_receipt", "action":"ack", "id":"stale"}));
-        assert_eq!(app.ok(read.clone()), receipt);
-        let ack = json!({"command":"supporter_local_receipt", "action":"ack", "id":receipt["id"]});
-        std::fs::rename(
-            fixture.path("fixture-pending-receipt"),
-            fixture.path("held-receipt"),
-        )
-        .unwrap();
-        std::fs::create_dir(fixture.path("fixture-pending-receipt")).unwrap();
-        app.failure(ack.clone());
-        std::fs::remove_dir(fixture.path("fixture-pending-receipt")).unwrap();
-        std::fs::rename(
-            fixture.path("held-receipt"),
-            fixture.path("fixture-pending-receipt"),
-        )
-        .unwrap();
-        assert_eq!(app.ok(read.clone()), receipt);
-        // Restoring another valid code writes only the permanent credential.
-        fixture.write("fixture-recovery-code", b"separately-restored");
-        assert_eq!(app.ok(read.clone()), receipt);
-        app.ok(ack);
-        app.stop();
-        let mut app = Backend::start(&fixture.0);
-        assert_eq!(app.ok(read), Value::Null);
-        assert_eq!(
-            serde_json::from_slice::<Value>(&fixture.read(file)).unwrap()["entitlement_token"],
-            token
-        );
-        assert_eq!(
-            fixture.read("fixture-recovery-code"),
-            b"separately-restored"
-        );
-        app.stop();
-    })
-    .await
-    .unwrap();
-    handle.stop(true).await;
 }
 
 #[test]
@@ -941,14 +767,16 @@ async fn loopback_security_preserves_webviews_without_granting_cors_to_opaque_or
         .timeout(Duration::from_secs(10))
         .build()
         .unwrap();
-    for (start, path) in [
+    for (start, path, expected) in [
         (
             json!({"command":"start_api","key":"synthetic-key"}),
             "/api/v1/health",
+            200,
         ),
         (
             json!({"command":"start_stream_server","preferredPort":0}),
-            "/ad-banner",
+            "/stream/home/1",
+            403,
         ),
     ] {
         let server = app.ok(start);
@@ -965,7 +793,7 @@ async fn loopback_security_preserves_webviews_without_granting_cors_to_opaque_or
                 .send()
                 .await
                 .unwrap();
-            assert_eq!(response.status(), 200, "{path}");
+            assert_eq!(response.status(), expected, "{path}");
             assert_eq!(response.headers()["access-control-allow-origin"], origin);
         }
         for method in [reqwest::Method::GET, reqwest::Method::OPTIONS] {
@@ -1013,35 +841,33 @@ async fn loopback_security_binds_http_authorities_to_each_listeners_actual_port(
         .unwrap();
     let token = "a".repeat(64);
     let dav_root = format!("/dav/{token}/");
-    for (start, method, path) in [
+    for (start, method, path, ok_status) in [
         (
             json!({"command":"start_api","key":"synthetic-key"}),
             Method::GET,
             "/api/v1/health",
+            200,
         ),
         (
             json!({"command":"start_webdav","token":token}),
             Method::OPTIONS,
             &dav_root[..],
+            200,
         ),
         (
             json!({"command":"start_stream_server","preferredPort":0}),
             Method::GET,
-            "/ad-banner",
-        ),
-        (
-            json!({"command":"start_ad_server"}),
-            Method::GET,
-            "/ad-banner",
+            "/stream/home/1",
+            403,
         ),
     ] {
         let server = app.ok(start);
         let url = format!("{}{path}", server["url"].as_str().unwrap());
         let port = reqwest::Url::parse(&url).unwrap().port().unwrap();
         for (host, expected) in [
-            (format!("127.0.0.1:{port}"), 200),
-            (format!("localhost:{port}"), 200),
-            (format!("[::1]:{port}"), 200),
+            (format!("127.0.0.1:{port}"), ok_status),
+            (format!("localhost:{port}"), ok_status),
+            (format!("[::1]:{port}"), ok_status),
             ("attacker.example:8550".into(), 421),
             (format!("attacker.example:{port}"), 421),
             (format!("localhost:{}", port - 1), 421),
@@ -1069,62 +895,6 @@ async fn loopback_security_binds_http_authorities_to_each_listeners_actual_port(
     app.stop();
 }
 
-#[tokio::test]
-async fn loopback_security_stops_oversized_ad_streams_before_eof_even_with_a_warm_cache() {
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let fixture = Fixture::new();
-    let mut app = Backend::start(&fixture.0);
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let address = listener.local_addr().unwrap();
-    let sponsor = app
-        .ok(json!({"command":"start_ad_server","fixtureUrl":format!("http://{address}/script")}));
-    let url = format!("{}/ad-script", sponsor["url"].as_str().unwrap());
-    let client = reqwest::Client::builder()
-        .no_proxy()
-        .timeout(Duration::from_secs(10))
-        .build()
-        .unwrap();
-    let mut script = b"/* atOptions currentScript */".to_vec();
-    script.resize(512 * 1024, b' ');
-
-    for exceed in [false, true] {
-        let response = tokio::spawn(client.get(&url).send());
-        let (mut socket, _) = tokio::time::timeout(Duration::from_secs(10), listener.accept())
-            .await
-            .unwrap()
-            .unwrap();
-        let mut request = Vec::new();
-        while !request.ends_with(b"\r\n\r\n") {
-            assert!(request.len() < 8192);
-            request.push(socket.read_u8().await.unwrap());
-        }
-        socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: application/javascript\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n").await.unwrap();
-        socket
-            .write_all(format!("{:x}\r\n", script.len()).as_bytes())
-            .await
-            .unwrap();
-        socket.write_all(&script).await.unwrap();
-        if exceed {
-            // One extra byte, with no final chunk and no EOF until after the response.
-            socket.write_all(b"\r\n1\r\nx\r\n").await.unwrap();
-            let reply = tokio::time::timeout(Duration::from_secs(5), response)
-                .await
-                .expect("the relay waited for the end of an oversized body")
-                .unwrap()
-                .unwrap();
-            assert_eq!(reply.status(), 502);
-            assert!(!reply.headers().contains_key("x-telegram-drive-ad-cache"));
-        } else {
-            socket.write_all(b"\r\n0\r\n\r\n").await.unwrap();
-            let reply = response.await.unwrap().unwrap();
-            assert_eq!(reply.status(), 200);
-            assert_eq!(reply.headers()["x-telegram-drive-ad-cache"], "network");
-            assert!(reply.bytes().await.unwrap().as_ref() == script);
-        }
-    }
-    app.stop();
-}
-
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn media_server_uses_the_preferred_port_and_falls_back_when_it_is_taken() {
     let client = reqwest::Client::builder()
@@ -1132,8 +902,8 @@ async fn media_server_uses_the_preferred_port_and_falls_back_when_it_is_taken() 
         .build()
         .unwrap();
 
-    // Another process holds the preferred port: the server still starts and
-    // the sponsor page policy names the port that is really listening.
+    // Another process holds the preferred port: the server still starts on
+    // a fallback port and keeps rejecting tokenless stream requests.
     let occupied = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let taken = occupied.local_addr().unwrap().port();
     let fixture = Fixture::new();
@@ -1143,20 +913,6 @@ async fn media_server_uses_the_preferred_port_and_falls_back_when_it_is_taken() 
     assert_ne!(port, u64::from(taken));
     assert_eq!(started["publishedPort"].as_u64().unwrap(), port);
     let url = started["url"].as_str().unwrap().to_string();
-    let banner = client.get(format!("{url}/ad-banner")).send().await.unwrap();
-    assert_eq!(banner.status(), 200);
-    let policy = banner
-        .headers()
-        .get("content-security-policy")
-        .unwrap()
-        .to_str()
-        .unwrap()
-        .to_string();
-    assert!(
-        policy.contains(&format!("http://localhost:{port}/ad-script")),
-        "{policy}"
-    );
-    assert!(!policy.contains(&format!(":{taken}/")), "{policy}");
     assert_eq!(
         client
             .get(format!("{url}/stream/home/1"))
@@ -7669,287 +7425,6 @@ async fn traffic_delivered_protected_media_renews_activity_and_idle_media_does_n
         true,
         "An idle completed stream must not renew the vault"
     );
-    app.stop();
-}
-
-#[tokio::test]
-async fn sponsor_origins_only_hide_requests_after_verified_active_or_grace_access() {
-    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-    use ed25519_dalek::{Signer, SigningKey};
-    use sha2::{Digest, Sha256};
-    for separate_mode in [false, true] {
-        let fixture = Fixture::new();
-        let mut app = Backend::start(&fixture.0);
-        let occupied = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let taken = occupied.local_addr().unwrap().port();
-        let media = app.ok(json!({"command":"start_stream_server","preferredPort":taken}));
-        assert_ne!(media["port"], json!(taken));
-        let separate = if separate_mode {
-            app.ok(json!({"command":"start_ad_server"}))
-        } else {
-            media.clone()
-        };
-        if separate_mode {
-            assert_ne!(media["port"], separate["port"]);
-            assert_eq!(separate["publishedStreamPort"], media["port"]);
-        }
-        let client = reqwest::Client::new();
-        let key = SigningKey::from_bytes(&[73; 32]);
-        let public = URL_SAFE_NO_PAD.encode(key.verifying_key().as_bytes());
-        let device = "synthetic-sponsor-device";
-        let now = jiff::Timestamp::now().as_second();
-        let token =
-            |expires: i64, until: i64| {
-                let header = URL_SAFE_NO_PAD.encode(
-                    serde_json::to_vec(&json!({"alg":"EdDSA","typ":"TD-SUPPORTER","kid":"v1"}))
-                        .unwrap(),
-                );
-                let payload=URL_SAFE_NO_PAD.encode(serde_json::to_vec(&json!(
-                {
-                    "iss":"telegram-drive-supporter",
-                    "aud":"telegram-drive-desktop",
-                    "entitlement_id":"fixture-sponsor",
-                    "device_key_hash":URL_SAFE_NO_PAD.encode(Sha256::digest(device.as_bytes())),
-                    "terms_version":"2026-08-11",
-                    "issued_at":now-1000,
-                    "expires_at":expires,
-                    "offline_until":until
-                }
-            )).unwrap());
-                let signed = format!("{header}.{payload}");
-                format!(
-                    "{signed}.{}",
-                    URL_SAFE_NO_PAD.encode(key.sign(signed.as_bytes()).to_bytes())
-                )
-            };
-        for origin in [&separate] {
-            let response = client
-                .get(format!("{}/ad-banner", origin["url"].as_str().unwrap()))
-                .send()
-                .await
-                .unwrap();
-            assert_eq!(response.status(), 200);
-            let csp = response.headers()["content-security-policy"]
-                .to_str()
-                .unwrap();
-            assert!(csp.contains(&format!("http://localhost:{}/ad-script", origin["port"])));
-            assert!(response
-                .text()
-                .await
-                .unwrap()
-                .contains("highperformanceformat.com"));
-        }
-        let invalid = format!(
-            "{}.invalid",
-            token(now + 100, now + 200).rsplit_once('.').unwrap().0
-        );
-        app.failure(json!({"command":"sponsor_load_verified","token":invalid,"devicePublicKey":device,"servicePublicKey":public,"now":now}));
-        assert_eq!(
-            client
-                .get(format!("{}/ad-banner", separate["url"].as_str().unwrap()))
-                .send()
-                .await
-                .unwrap()
-                .status(),
-            200
-        );
-        for expires in [now + 100, now - 10] {
-            app.ok(json!({"command":"sponsor_load_verified","token":token(expires,now+200),"devicePublicKey":device,"servicePublicKey":public,"now":now}));
-            for origin in [&separate] {
-                for path in ["ad-banner", "ad-script"] {
-                    let response = client
-                        .get(format!("{}/{path}", origin["url"].as_str().unwrap()))
-                        .send()
-                        .await
-                        .unwrap();
-                    assert_eq!(
-                        response.status(),
-                        204,
-                        "{path} must be suppressed before provider IO"
-                    );
-                    assert_eq!(response.headers()["cache-control"], "no-store");
-                    assert!(response.bytes().await.unwrap().is_empty());
-                }
-            }
-        }
-        app.ok(json!({"command":"sponsor_load_verified","token":token(now-20,now-10),"devicePublicKey":device,"servicePublicKey":public,"now":now}));
-        assert_eq!(
-            client
-                .get(format!("{}/ad-banner", separate["url"].as_str().unwrap()))
-                .send()
-                .await
-                .unwrap()
-                .status(),
-            200
-        );
-        if separate_mode {
-            for path in ["ad-banner", "ad-script"] {
-                assert_eq!(
-                    client
-                        .get(format!("{}/{path}", media["url"].as_str().unwrap()))
-                        .send()
-                        .await
-                        .unwrap()
-                        .status(),
-                    404
-                );
-            }
-            for path in [
-                "stream/1/2",
-                "share/not-a-share",
-                "hls/not-a-video/index.m3u8",
-            ] {
-                assert_eq!(
-                    client
-                        .get(format!("{}/{path}", separate["url"].as_str().unwrap()))
-                        .send()
-                        .await
-                        .unwrap()
-                        .status(),
-                    404,
-                    "ad origin must not expose media or shares"
-                );
-            }
-        }
-        if separate_mode {
-            assert_eq!(
-                app.ok(json!({"command":"stop_ad_server"}))["sponsorPort"],
-                0,
-                "stopped selected listener must not be advertised"
-            );
-        }
-        app.stop();
-    }
-}
-
-#[tokio::test]
-async fn supporter_verification_suppresses_inflight_and_stale_ad_relay_bodies_until_signed_deadline(
-) {
-    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-    use ed25519_dalek::{Signer, SigningKey};
-    use sha2::{Digest, Sha256};
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let fixture = Fixture::new();
-    let mut app = Backend::start(&fixture.0);
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let address = listener.local_addr().unwrap();
-    let (requests_tx, mut requests_rx) = tokio::sync::mpsc::channel::<String>(4);
-    let (release_tx, mut release_rx) = tokio::sync::mpsc::channel::<bool>(4);
-    let provider = tokio::spawn(async move {
-        for _ in 0..3 {
-            let (mut socket, _) = listener.accept().await.unwrap();
-            let mut headers = Vec::new();
-            loop {
-                let mut byte = [0; 1];
-                socket.read_exact(&mut byte).await.unwrap();
-                headers.push(byte[0]);
-                if headers.ends_with(b"\r\n\r\n") {
-                    break;
-                }
-            }
-            requests_tx
-                .send(String::from_utf8(headers).unwrap())
-                .await
-                .unwrap();
-            let success = release_rx.recv().await.unwrap();
-            let body = if success {
-                format!("/* atOptions currentScript {} */", "fixture".repeat(200))
-            } else {
-                "outage".into()
-            };
-            let status = if success {
-                "200 OK"
-            } else {
-                "503 Service Unavailable"
-            };
-            socket.write_all(format!("HTTP/1.1 {status}\r\nContent-Type: application/javascript\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len()).as_bytes()).await.unwrap();
-        }
-    });
-    let origin = app
-        .ok(json!({"command":"start_ad_server","fixtureUrl":format!("http://{address}/loader")}));
-    let url = format!("{}/ad-script", origin["url"].as_str().unwrap());
-    let referer = format!("http://localhost:{}/ad-banner", origin["port"]);
-    let spawn_request = |user_agent: Option<&str>, referer: &str| {
-        let mut request = reqwest::Client::new().get(&url).header("referer", referer);
-        if let Some(ua) = user_agent {
-            request = request.header("user-agent", ua);
-        }
-        tokio::spawn(async move { request.send().await.unwrap() })
-    };
-    let warming = spawn_request(None, &referer);
-    let headers = requests_rx.recv().await.unwrap();
-    assert!(headers.contains("Chrome/154.0.0.0"));
-    assert!(headers.contains(&format!("referer: {referer}")));
-    release_tx.send(true).await.unwrap();
-    let warmed = warming.await.unwrap();
-    assert_eq!(warmed.status(), 200);
-    assert_eq!(warmed.headers()["x-telegram-drive-ad-cache"], "network");
-    assert!(warmed.text().await.unwrap().contains("currentScript"));
-    let key = SigningKey::from_bytes(&[74; 32]);
-    let public = URL_SAFE_NO_PAD.encode(key.verifying_key().as_bytes());
-    let device = "inflight-sponsor-device";
-    let load_access = |app: &mut Backend| {
-        let now = jiff::Timestamp::now().as_second();
-        let header = URL_SAFE_NO_PAD.encode(
-            serde_json::to_vec(&json!({"alg":"EdDSA","typ":"TD-SUPPORTER","kid":"v1"})).unwrap(),
-        );
-        let payload = URL_SAFE_NO_PAD.encode(
-            serde_json::to_vec(&json!(
-                {
-                    "iss":"telegram-drive-supporter",
-                    "aud":"telegram-drive-desktop",
-                    "entitlement_id":"fixture-inflight",
-                    "device_key_hash":URL_SAFE_NO_PAD.encode(Sha256::digest(device.as_bytes())),
-                    "terms_version":"2026-08-11",
-                    "issued_at":now-100,
-                    "expires_at":now-10,
-                    "offline_until":now+2
-                }
-            ))
-            .unwrap(),
-        );
-        let signed = format!("{header}.{payload}");
-        let token = format!(
-            "{signed}.{}",
-            URL_SAFE_NO_PAD.encode(key.sign(signed.as_bytes()).to_bytes())
-        );
-        app.ok(json!({"command":"sponsor_load_verified","token":token,"devicePublicKey":device,"servicePublicKey":public,"now":now}));
-    };
-    for success in [true, false] {
-        let pending = spawn_request(Some("FixtureWebView/42"), "http://localhost:1/ad-banner");
-        let headers = requests_rx.recv().await.unwrap();
-        assert!(headers.contains("user-agent: FixtureWebView/42"));
-        assert!(!headers.contains("referer:"));
-        load_access(&mut app);
-        release_tx.send(success).await.unwrap();
-        let response = pending.await.unwrap();
-        assert_eq!(response.status(), 204);
-        assert!(response.bytes().await.unwrap().is_empty());
-        app.failure(json!(
-            {
-                "command":"sponsor_load_verified",
-                "token":"unavailable-fixture",
-                "devicePublicKey":device,
-                "servicePublicKey":public,
-                "now":jiff::Timestamp::now().as_second()
-            }
-        ));
-        assert_eq!(
-            reqwest::get(&url).await.unwrap().status(),
-            204,
-            "temporary verification failure retains signed grace"
-        );
-        tokio::time::sleep(Duration::from_secs(3)).await;
-        assert_eq!(
-            reqwest::get(format!("{}/ad-banner", origin["url"].as_str().unwrap()))
-                .await
-                .unwrap()
-                .status(),
-            200,
-            "suppression expires at the signed offline deadline"
-        );
-    }
-    provider.await.unwrap();
     app.stop();
 }
 

@@ -1514,20 +1514,6 @@ pub fn run() {
             commands::cmd_get_sync_conflicts,
             commands::cmd_get_sync_log,
             commands::cmd_resolve_conflict,
-            #[cfg(not(target_os = "ios"))]
-            commands::cmd_get_supporter_status,
-            #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
-            commands::cmd_pending_supporter_receipt,
-            #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
-            commands::cmd_acknowledge_supporter_receipt,
-            #[cfg(not(target_os = "ios"))]
-            commands::cmd_begin_supporter_checkout,
-            #[cfg(not(target_os = "ios"))]
-            commands::cmd_poll_supporter_checkout,
-            #[cfg(not(target_os = "ios"))]
-            commands::cmd_activate_supporter,
-            #[cfg(not(target_os = "ios"))]
-            commands::cmd_refresh_supporter,
             commands::cmd_check_connection,
             commands::cmd_is_network_available,
             commands::cmd_get_android_network_status,

@@ -53,7 +53,6 @@ test('release site loads its same-origin mirror and offers only matching public 
   expect(links.join(' ')).not.toMatch(/example\.invalid|Updater\.app|old\.deb|unsigned\.rpm/);
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'no-referrer');
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /connect-src 'self'/);
-  await expect(page.locator('body')).toContainText('Settings → Lifetime License');
   await expect(page.locator('body')).not.toContainText('bind to loopback by default');
   for (const port of ['8550', '8551']) await expect(page.locator('#faq')).toContainText('127.0.0.1:' + port);
   await expect(page.getByRole('link', { name: 'SHA256SUMS.txt' })).toHaveAttribute('href', releases + '/download/v9.8.7/SHA256SUMS.txt');

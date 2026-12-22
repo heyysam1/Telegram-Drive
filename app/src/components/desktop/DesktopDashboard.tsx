@@ -47,10 +47,7 @@ import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import { useGlobalFileSearch } from '../../hooks/useGlobalFileSearch';
 import { useSettings } from '../../context/SettingsContext';
 import { useActionScope } from '../../hooks/useActionScope';
-import { useSupporter } from '../../context/SupporterContext';
 import { DEFAULT_SEARCH_FILTERS, filterAndRankFiles, type FileSearchFilters } from '../../services/fileSearch';
-import { useSupporterPrompt } from '../../hooks/useSupporterPrompt';
-import { type SupporterPromptTrigger } from '../../services/supporterVisibility';
 import { driveGuideProgressFor, newDriveGuideProgress, sameDriveGuideFile } from '../../services/driveGuide';
 import { markDesktopFrontendReady, markDesktopFrontendUnready, type DesktopNavigationRequest } from '../../services/desktopLifecycle';
 import { fileQueryKey, invalidateFolderFileQueries, refreshFolderFiles, updateFileQueryData } from '../../services/fileListRefresh';
@@ -67,7 +64,6 @@ const LazyMediaPlayer = lazy(() => import('./dashboard/MediaPlayer').then((modul
 const LazyPdfViewer = lazy(() => import('./dashboard/PdfViewer').then((module) => ({ default: module.PdfViewer })));
 const LazyArchiveViewerModal = lazy(() => import('./dashboard/ArchiveViewerModal').then((module) => ({ default: module.ArchiveViewerModal })));
 const LazySettingsModal = lazy(() => import('./dashboard/SettingsModal').then((module) => ({ default: module.SettingsModal })));
-const SupporterOfferDialog = lazy(() => import('../shared/SupporterOfferDialog').then(module => ({ default: module.SupporterOfferDialog })));
 const LazyHelpCenterDialog = lazy(() => import('./dashboard/HelpCenterDialog').then((module) => ({ default: module.HelpCenterDialog })));
 const LazyWorkspaceHub = lazy(() => import('../workspace/WorkspaceHub').then(module => ({ default: module.WorkspaceHub })));
 const LazyMoveToFolderModal = lazy(() => import('./dashboard/MoveToFolderModal').then(module => ({ default: module.MoveToFolderModal })));
@@ -130,7 +126,6 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
     const guideProgress = accountId ? driveGuideProgressFor(settings, accountId) : undefined;
     const showFirstFileGuide = Boolean(guideProgress && !guideProgress.dismissed);
     const captureMutationScope = useActionScope(accountId);
-    const { status: supporterStatus } = useSupporter();
 
     useEffect(() => {
         if (sessionStorage.getItem('telegram-drive-recovered-session') !== 'true') return;
@@ -151,13 +146,11 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
     const settingsModuleRequested = useRef(false);
     if (showSettings) settingsModuleRequested.current = true;
     const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab>('general');
-    const [focusSupporter, setFocusSupporter] = useState(false);
     const [transferCenterOpenRequest, setTransferCenterOpenRequest] = useState(0);
     const [showShortcuts, setShowShortcuts] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
     const [pendingGuideAction, setPendingGuideAction] = useState<{ ownerId: string; file: DriveGuideFileRef; action: 'open' } | null>(null);
     const [guideActionBusy, setGuideActionBusy] = useState(false);
-    const [supporterOfferTrigger, setSupporterOfferTrigger] = useState<SupporterPromptTrigger | null>(null);
     const [createFolderRequest, setCreateFolderRequest] = useState(0);
     const [activeSmartView, setActiveSmartView] = useState<SmartView | null>('recents');
     const [insightSummary, setInsightSummary] = useState<{ scope: string; count: number; complete: boolean } | null>(null);
@@ -427,16 +420,6 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
     }, [accountId, activeFolderId, guideProgress?.uploadedFile?.messageId, guideProgress?.downloaded, guideProgress?.opened,
         previewFile, playingFile, pdfFile, archiveViewFile, guideActionBusy, updateDriveGuide]);
 
-    useSupporterPrompt(
-        Boolean(!accountId || isLoading || isSyncing || previewFile || playingFile || pdfFile || archiveViewFile
-            || localPreview || showSettings || showMoveModal || shareFile || showRemoteUpload || showHelp
-            || showShortcuts || showFirstFileGuide || renameFolder || renameFileTarget || bulkShareLinks || bulkShareLoading
-            || internalDrag || selectedIds.length || workspaceKeys !== null || searchTerm
-            || uploadQueue.some(item => ['pending', 'cooldown', 'uploading', 'downloading', 'encrypting', 'verifying'].includes(item.status))
-            || downloadQueue.some(item => ['pending', 'cooldown', 'downloading', 'decrypting', 'verifying'].includes(item.status))),
-        setSupporterOfferTrigger,
-    );
-
     const {
         handleDelete, handleBulkDelete, handleBulkDownload,
         handleMoveFiles, handleRenameFile: renameOwnedFile, handleDownloadFolder
@@ -608,7 +591,7 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
         onRename: handleKeyboardRename,
         onShowShortcuts: () => setShowShortcuts(true),
         enabled: !previewFile && !playingFile && !pdfFile && !archiveViewFile
-            && !showMoveModal && !showSettings && !showShortcuts && !showHelp && !supporterOfferTrigger && workspaceKeys === null
+            && !showMoveModal && !showSettings && !showShortcuts && !showHelp && workspaceKeys === null
             && !showRemoteUpload && !shareFile && !bulkShareLinks
             && settings.driveTourSeen && !showFirstFileGuide
     });
@@ -1240,16 +1223,15 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
                     <LazySettingsModal
                         ownerId={accountId}
                         isOpen={showSettings}
-                        onClose={() => { setShowSettings(false); setFocusSupporter(false); setGuideActionBusy(false); }}
+                        onClose={() => { setShowSettings(false); setGuideActionBusy(false); }}
                         initialTab={settingsInitialTab}
-                        focusSupporter={focusSupporter}
                     />
                 </LazyFeatureBoundary>
             )}
 
             {showShortcuts && <LazyFeatureBoundary><LazyKeyboardShortcutsDialog onClose={() => setShowShortcuts(false)} /></LazyFeatureBoundary>}
 
-            {settingsLoaded && supporterStatus.state !== 'loading' && !settings.driveTourSeen && (
+            {settingsLoaded && !settings.driveTourSeen && (
                 <LazyFeatureBoundary>
                     <LazyDriveConceptTour
                         onFinish={() => updateSetting('driveTourSeen', true)}
@@ -1281,15 +1263,6 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
             )}
 
             {showHelp && <LazyFeatureBoundary><LazyHelpCenterDialog onClose={() => setShowHelp(false)} onResumeGuide={resumeFirstFileGuide} /></LazyFeatureBoundary>}
-
-            {supporterOfferTrigger && (
-                <LazyFeatureBoundary><SupporterOfferDialog
-                    trigger={supporterOfferTrigger}
-                    onClose={() => setSupporterOfferTrigger(null)}
-                    onOpenSupporter={() => { setSupporterOfferTrigger(null); setSettingsInitialTab('license'); setFocusSupporter(true); setShowSettings(true); }}
-                /></LazyFeatureBoundary>
-            )}
-
 
             {shareFile && shareOwnerId && (
                 <LazyFeatureBoundary>

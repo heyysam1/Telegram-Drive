@@ -44,7 +44,19 @@ export async function resolveLegacyProxyPassword(action: 'import' | 'clear'): Pr
 }
 
 function mergeStoredSettings(defaults: Settings, stored?: Partial<Settings> | null): Settings {
-  const merged = { ...defaults, ...stored };
+  // Only keys the current Settings shape knows about survive a load, so
+  // fields removed in newer versions do not linger in the stored file.
+  const merged = { ...defaults };
+  if (stored) {
+    for (const key of Object.keys(defaults) as (keyof Settings)[]) {
+      if (stored[key] !== undefined) {
+        (merged as Record<string, unknown>)[key] = stored[key];
+      }
+    }
+    if (stored.crashReportingConsentId !== undefined) {
+      merged.crashReportingConsentId = stored.crashReportingConsentId;
+    }
+  }
   if (merged.dedupMode !== 'skip' && merged.dedupMode !== 'instant_copy') merged.dedupMode = 'off';
   merged.strictUploadOrder = stored?.strictUploadOrder === true;
   merged.showExistingFolderTip = stored?.showExistingFolderTip !== false;
