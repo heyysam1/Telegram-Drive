@@ -32,7 +32,6 @@ import { TopBar } from './dashboard/TopBar';
 import { FileExplorer, type SortDirection, type SortField } from './dashboard/FileExplorer';
 import { ExternalDropBlocker } from './dashboard/ExternalDropBlocker';
 import type { SettingsTab } from './dashboard/SettingsModal';
-import { DesktopAdBanner } from './dashboard/DesktopAdBanner';
 import { LazyFeatureBoundary } from '../shared/LazyFeatureBoundary';
 import { SyncDashboard } from './sync/SyncDashboard';
 import { Files } from 'lucide-react';
@@ -428,7 +427,7 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
     }, [accountId, activeFolderId, guideProgress?.uploadedFile?.messageId, guideProgress?.downloaded, guideProgress?.opened,
         previewFile, playingFile, pdfFile, archiveViewFile, guideActionBusy, updateDriveGuide]);
 
-    const showSupporterOffer = useSupporterPrompt(
+    useSupporterPrompt(
         Boolean(!accountId || isLoading || isSyncing || previewFile || playingFile || pdfFile || archiveViewFile
             || localPreview || showSettings || showMoveModal || shareFile || showRemoteUpload || showHelp
             || showShortcuts || showFirstFileGuide || renameFolder || renameFileTarget || bulkShareLinks || bulkShareLoading
@@ -1291,15 +1290,6 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
                 /></LazyFeatureBoundary>
             )}
 
-            <DesktopAdBanner
-                suppressed={
-                    uploadQueue.some(item => ['pending', 'cooldown', 'uploading', 'downloading', 'encrypting', 'verifying'].includes(item.status))
-                    || downloadQueue.some(item => ['pending', 'cooldown', 'downloading', 'decrypting', 'verifying'].includes(item.status))
-                    || Boolean(previewFile || playingFile || pdfFile || archiveViewFile || showSettings || showMoveModal || shareFile || showRemoteUpload || showHelp || supporterOfferTrigger || !settings.driveTourSeen)
-                }
-                onSupport={() => { setSettingsInitialTab('license'); setFocusSupporter(true); setShowSettings(true); }}
-                onManualDismiss={() => showSupporterOffer('ad_dismissed')}
-            />
 
             {shareFile && shareOwnerId && (
                 <LazyFeatureBoundary>
