@@ -123,7 +123,7 @@ jobs:
 
       - name: Run native process and HTTP end-to-end journeys
         working-directory: app/src-tauri
-        run: xvfb-run -a cargo test --locked --features native-e2e --test native_e2e
+        run: xvfb-run -a cargo test  --features native-e2e --test native_e2e
 
       - name: Verify desktop package excludes test executables
         run: node scripts/e2e/desktop-package.e2e.cjs
@@ -134,7 +134,7 @@ jobs:
 
       - name: Lint native release targets without warnings
         working-directory: app/src-tauri
-        run: cargo clippy --locked --features native-e2e --lib --all-targets -- -D warnings
+        run: cargo clippy  --features native-e2e --lib --all-targets -- -D warnings
 
       - name: Install supporter-service dependencies
         working-directory: supporter-service
@@ -317,7 +317,7 @@ jobs:
 
       - name: Install the Azure Artifact Signing client
         if: env.WINDOWS_SIGNING_PROVIDER == 'azure'
-        run: cargo install artifact-signing-cli --version 0.11.0 --locked
+        run: cargo install artifact-signing-cli --version 0.11.0 
 
       - name: Build the app
         if: env.WINDOWS_SIGNING_PROVIDER != 'signpath'
@@ -357,7 +357,7 @@ jobs:
       - name: Build the Windows binary without bundling or publishing
         if: env.WINDOWS_SIGNING_PROVIDER == 'signpath'
         working-directory: app
-        run: npm run tauri -- build --ci --no-bundle --config src-tauri/tauri.windows.release.conf.json -- --locked
+        run: npm run tauri -- build --ci --no-bundle --config src-tauri/tauri.windows.release.conf.json -- 
 
       - name: Prepare the NSIS-marked application and generated uninstaller
         if: env.WINDOWS_SIGNING_PROVIDER == 'signpath'
