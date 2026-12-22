@@ -130,7 +130,7 @@ jobs:
       - name: Run native process and HTTP end-to-end journeys
         if: runner.os != 'Linux'
         working-directory: app/src-tauri
-        run: cargo test --locked --features native-e2e --test native_e2e ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+        run: cargo test --features native-e2e --test native_e2e ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
 
       - name: Verify Rust formatting
         if: runner.os == 'Linux'
@@ -139,7 +139,7 @@ jobs:
 
       - name: Lint native targets without warnings
         working-directory: app/src-tauri
-        run: cargo clippy --locked --features native-e2e --lib --all-targets ${{ matrix.target && format('--target {0}', matrix.target) || '' }} -- -D warnings
+        run: cargo clippy --features native-e2e --lib --all-targets ${{ matrix.target && format('--target {0}', matrix.target) || '' }} -- -D warnings
 
       - name: Exercise smoke harness process ownership and failure journeys
         if: runner.os != 'Linux'
