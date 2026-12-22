@@ -279,7 +279,7 @@ async fn persist_settings_concurrently(
 
     let writers = ["rest", "rest", "dav", "dav", "quota"];
     let ready = Arc::new(std::sync::Barrier::new(writers.len()));
-    let mut tasks = tokio::task::JoinSet::new();
+    let mut tasks: tokio::task::JoinSet<Result<(&str, Option<String>), String>> = tokio::task::JoinSet::new();
     for writer in writers {
         let ready = ready.clone();
         let app = app.clone();
