@@ -231,7 +231,7 @@ jobs:
           (cd upstream-linux && sha256sum -c SHA256SUMS.txt)
           version="$(node -p 'require("./app/package.json").version')"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          bash scripts/render-arch-pkgbuild.sh "upstream-linux/Telegram.Drive_${version}_amd64.deb" "$version" arch-package
+          bash scripts/render-arch-pkgbuild.sh "upstream-linux/Tele.Stash_${version}_amd64.deb" "$version" arch-package
           useradd --create-home --shell /bin/bash arch-builder
           chown -R arch-builder:arch-builder arch-package
 
