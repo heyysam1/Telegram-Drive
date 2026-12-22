@@ -262,6 +262,7 @@ impl Drop for Backend {
     }
 }
 
+#[allow(dead_code)]
 fn assert_no_temporary_files(dir: &Path) {
     for item in std::fs::read_dir(dir).unwrap() {
         let path = item.unwrap().path();
