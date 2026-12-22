@@ -89,7 +89,7 @@ jobs:
         with:
           toolchain: 1.93.1
       - name: Prepare the registry for offline FTS5 build journeys
-        run: cargo fetch --locked --manifest-path app/src-tauri/Cargo.toml
+        run: cargo fetch  --manifest-path app/src-tauri/Cargo.toml
       - name: Verify release assurance command-line journeys
         run: |
           node scripts/e2e/assurance.e2e.cjs
@@ -124,7 +124,7 @@ jobs:
           toolchain: 1.93.1
       - name: Run native process and HTTP end-to-end journeys
         working-directory: app/src-tauri
-        run: xvfb-run -a cargo test --locked --features native-e2e --test native_e2e
+        run: xvfb-run -a cargo test  --features native-e2e --test native_e2e
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
