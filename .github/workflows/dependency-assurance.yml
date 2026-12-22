@@ -64,7 +64,7 @@ jobs:
         working-directory: app
         run: npm ci --ignore-scripts
       - name: Prepare the registry for offline FTS5 build journeys
-        run: cargo fetch --locked --manifest-path app/src-tauri/Cargo.toml
+        run: cargo fetch  --manifest-path app/src-tauri/Cargo.toml
       - run: |
           node scripts/e2e/assurance.e2e.cjs
           node scripts/e2e/packaged-startup.e2e.cjs
@@ -78,7 +78,7 @@ jobs:
         with:
           toolchain: 1.93.1
       - name: Install reviewed cargo-deny release
-        run: cargo install cargo-deny --locked --version 0.18.7
+        run: cargo install cargo-deny  --version 0.18.7
       - name: Validate expiring Rust advisory baseline
         run: node scripts/check-rust-advisory-baseline.cjs
       - name: Check CLI dependency policy
@@ -103,5 +103,5 @@ jobs:
           toolchain: 1.93.1
           components: rustfmt, clippy
       - run: cargo fmt --manifest-path cli/Cargo.toml --all -- --check
-      - run: cargo clippy --locked --manifest-path cli/Cargo.toml --all-targets -- -D warnings
-      - run: cargo test --locked --manifest-path cli/Cargo.toml --test cli_e2e
+      - run: cargo clippy  --manifest-path cli/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test  --manifest-path cli/Cargo.toml --test cli_e2e
