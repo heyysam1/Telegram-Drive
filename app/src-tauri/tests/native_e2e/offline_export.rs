@@ -231,7 +231,7 @@ fn export_respects_the_reserve_on_the_selected_mounted_volume() {
             entry
                 .file_name()
                 .to_string_lossy()
-                .starts_with("Telegram Drive Export ")
+                .starts_with("Tele Stash Export ")
         });
     volume.finish().unwrap();
     assert_eq!(response["ok"], false, "{response}");
@@ -997,7 +997,7 @@ fn marker_quarantine_process_death(published: bool) {
             .unwrap()
             .to_str()
             .unwrap()
-            .strip_prefix("Telegram Drive Export ")
+            .strip_prefix("Tele Stash Export ")
             .unwrap();
         let shadow = outer.path(&format!("exports/.{id}.exporting"));
         std::fs::create_dir(&shadow).unwrap();

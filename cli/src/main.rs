@@ -23,7 +23,7 @@ struct Options {
 enum Action {
     /// Check the public server status (no credentials sent).
     Health,
-    /// List Telegram Drive folders.
+    /// List Tele Stash folders.
     Folders,
     /// List one page across folders or in --folder ID|home.
     Ls {

@@ -577,7 +577,7 @@ fn cleanup(receipt: &Path, parent: &Path, destination: &str, owner: i64) -> Resu
         return Err("EXPORT_JOURNAL_MISMATCH".into());
     }
     let stage = header.stage(parent);
-    let final_dir = parent.join(format!("Telegram Drive Export {}", header.id));
+    let final_dir = parent.join(format!("Tele Stash Export {}", header.id));
     let marker_hash = name_hash(MARKER.as_ref());
     let marker_id = created.get(&marker_hash);
     // Quarantine names are cleanup authority only when the receipt registers

@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.92"
 publish = false
 license = "GPL-3.0-only"
-description = "Loopback REST client for Telegram Drive"
+description = "Loopback REST client for Tele Stash"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }

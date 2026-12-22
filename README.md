@@ -1,22 +1,24 @@
 <div align="center">
 
-<img src="Docs/assets/logo.svg" alt="Telegram Drive logo" width="92">
+<img src="Docs/assets/logo.png" alt="Tele Stash logo" width="92">
 
-# Telegram Drive
+# Tele Stash
+
+> Tele Stash is a modified fork of [Telegram Drive](https://github.com/caamer20/Telegram-Drive), originally created by Cameron Amer ([caamer20](https://github.com/caamer20)). This fork is maintained by Sami: it is renamed, uses a different logo, and removes the sponsor ads. All original credit belongs to the upstream author. Licensed under GPL-3.0, same as the original; see [LICENSE](LICENSE).
 
 ### A local-first file workspace powered by your own Telegram account
 
 Organize, transfer, preview, stream, sync, and share the files you keep in Saved Messages and Telegram channels—on Windows, macOS, Linux, Android, and Google TV.
 
-[![Latest release](https://img.shields.io/github/v/release/caamer20/Telegram-Drive?display_name=tag&sort=semver)](https://github.com/caamer20/Telegram-Drive/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/heyysam1/Telegram-Drive?display_name=tag&sort=semver)](https://github.com/caamer20/Telegram-Drive/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue)](https://github.com/caamer20/Telegram-Drive/releases)
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/caamer20/Telegram-Drive/total?style=flat)](https://github.com/caamer20/Telegram-Drive/releases)
-[![Release](https://github.com/caamer20/Telegram-Drive/actions/workflows/release.yml/badge.svg)](https://github.com/caamer20/Telegram-Drive/actions/workflows/release.yml)
+[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/heyysam1/Telegram-Drive/total?style=flat)](https://github.com/caamer20/Telegram-Drive/releases)
+[![Release](https://github.com/heyysam1/Telegram-Drive/actions/workflows/release.yml/badge.svg)](https://github.com/heyysam1/Telegram-Drive/actions/workflows/release.yml)
 [![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/ae8e5a6b-e815-4799-a408-4a59980cf9c8.svg)](https://oosmetrics.com/repo/caamer20/Telegram-Drive)
 [![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/029fb97b-a54a-4566-a1eb-aa1a5039065d.svg)](https://oosmetrics.com/repo/caamer20/Telegram-Drive)
 [![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/2aa6f3f9-fd8a-4523-bd73-6625ee6a948a.svg)](https://oosmetrics.com/repo/caamer20/Telegram-Drive)
 
-[Latest stable desktop release](https://github.com/caamer20/Telegram-Drive/releases/latest) · [Download Android 4.1.3](https://github.com/caamer20/Telegram-Drive/releases/tag/Androidv4.1.3) · [Product website](https://telegram-drive.com/) · [Cameron Amer](https://www.cameronamer.com) · [Changelog](CHANGELOG.md) · [Code Signing Policy](Docs/CODE_SIGNING.md)
+[Latest release](https://github.com/heyysam1/Telegram-Drive/releases/latest) · [Original project](https://github.com/caamer20/Telegram-Drive) · [Cameron Amer](https://www.cameronamer.com) · [Changelog](CHANGELOG.md) · [Code Signing Policy](Docs/CODE_SIGNING.md)
 
 </div>
 

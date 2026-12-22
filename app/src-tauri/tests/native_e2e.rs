@@ -8249,15 +8249,15 @@ fn desktop_notifications_tray_tracks_saved_and_runtime_language_without_a_transf
     app.ok(json!({"command":"save_transfer","job":job}));
     app.ok(json!({"command":"notifications_start"}));
     let tray = app.ok(json!({"command":"notification_tray"}));
-    assert_eq!(tray["status"], "Telegram Drive — En pausa: 1");
-    assert_eq!(tray["open"], "Abrir Telegram Drive");
-    assert_eq!(tray["quit"], "Salir de Telegram Drive");
+    assert_eq!(tray["status"], "Tele Stash — En pausa: 1");
+    assert_eq!(tray["open"], "Abrir Tele Stash");
+    assert_eq!(tray["quit"], "Salir de Tele Stash");
     assert_eq!(tray["resume_enabled"], true);
     assert_eq!(tray["pause_enabled"], false);
     app.ok(json!({"command":"notification_language","language":"ar"}));
     let tray = app.ok(json!({"command":"notification_tray"}));
-    assert_eq!(tray["status"], "Telegram Drive — المتوقفة مؤقتًا: 1");
-    assert_eq!(tray["quit"], "إنهاء Telegram Drive");
+    assert_eq!(tray["status"], "Tele Stash — المتوقفة مؤقتًا: 1");
+    assert_eq!(tray["quit"], "إنهاء Tele Stash");
     app.failure(json!({"command":"notification_language","language":"arabic-invalid"}));
     assert_eq!(app.ok(json!({"command":"notification_tray"})), tray);
     assert_eq!(fixture.read("settings.json"), saved);
@@ -8294,13 +8294,13 @@ fn desktop_notifications_tray_rejects_a_delayed_older_transfer_summary() {
     app.ok(json!({"command":"notification_transition","id":"newer","status":"paused"}));
     assert_eq!(
         app.ok(json!({"command":"notification_tray"}))["status"],
-        "Telegram Drive — 2 paused"
+        "Tele Stash — 2 paused"
     );
     std::fs::remove_file(fixture.path("notification-tray-hold")).unwrap();
     await_notification_fixture_file(&fixture, "notification-tray-returned");
     assert_eq!(
         app.ok(json!({"command":"notification_tray"}))["status"],
-        "Telegram Drive — 2 paused",
+        "Tele Stash — 2 paused",
         "older publication replaced the current transfer summary"
     );
     app.stop();
@@ -8490,7 +8490,7 @@ fn desktop_notifications_render_all_native_catalogs_and_preserve_malformed_or_sy
     app.ok(json!({"command":"notifications_start","systemLanguage":"zh_Hant_HK"}));
     assert_eq!(
         app.ok(json!({"command":"notification_tray"}))["quit"],
-        "結束Telegram Drive"
+        "結束Tele Stash"
     );
     assert_eq!(fixture.read("settings.json"), b"{malformed");
     let saved = br#"{"settings":{"language":"system"}}"#;
@@ -8498,7 +8498,7 @@ fn desktop_notifications_render_all_native_catalogs_and_preserve_malformed_or_sy
     app.ok(json!({"command":"notifications_start","systemLanguage":"ur_PK"}));
     assert_eq!(
         app.ok(json!({"command":"notification_tray"}))["quit"],
-        "Telegram Drive بند کریں"
+        "Tele Stash بند کریں"
     );
     assert_eq!(fixture.read("settings.json"), saved);
     app.stop();

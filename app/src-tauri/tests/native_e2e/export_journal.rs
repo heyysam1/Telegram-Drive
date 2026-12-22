@@ -118,7 +118,7 @@ fn journal_terminal_marker_unlink_recovers_twice_and_preserves_published_digests
                 std::fs::write(&receipt, wire).unwrap();
             }
             let folder = outer.path(&format!(
-                "exports/Telegram Drive Export {}",
+                "exports/Tele Stash Export {}",
                 metadata["id"].as_str().unwrap()
             ));
             let old_manifest = folder.join("telegram-drive-export.json");
@@ -180,7 +180,7 @@ fn journal_incomplete_preparation_and_failed_space_preserve_foreign_paths_and_re
                 metadata["id"].as_str().unwrap()
             ));
             let foreign = outer.path(&format!(
-                "exports/Telegram Drive Export {}",
+                "exports/Tele Stash Export {}",
                 metadata["id"].as_str().unwrap()
             ));
             std::fs::create_dir_all(&stage).unwrap();
