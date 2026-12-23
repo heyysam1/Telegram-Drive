@@ -1337,6 +1337,26 @@ impl TelegramDavFs {
 }
 
 impl DavFileSystem for TelegramDavFs {
+    /// Report real indexed usage and unlimited total, so Explorer does not
+    /// invent a size from the system drive (the false 182 GB bar).
+    /// Used = sum of file sizes currently in the DAV index; it grows as
+    /// folders are opened. Total None means no quota limit.
+    fn get_quota(&'_ self) -> FsFuture<'_, (u64, Option<u64>)> {
+        let index = self.index.clone();
+        Box::pin(async move {
+            let index = index.read().await;
+            let used: u64 = index
+                .nodes
+                .values()
+                .map(|node| match node {
+                    DavNode::File { size, .. } => *size,
+                    _ => 0,
+                })
+                .sum();
+            Ok((used, None))
+        })
+    }
+
     fn open<'a>(
         &'a self,
         path: &'a DavPath,

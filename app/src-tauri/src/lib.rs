@@ -1,3 +1,4 @@
+pub mod explorer_drive;
 pub mod app_log;
 pub(crate) mod app_paths;
 pub(crate) mod app_time;
@@ -1402,7 +1403,7 @@ pub fn run() {
             file_inventory::start_background(app.handle().clone());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(tauri::generate_handler![explorer_drive::cmd_explorer_drive_status, explorer_drive::cmd_explorer_drive_add,
             file_inventory::cmd_touch_file_inventory,
             workspace::storage::cmd_storage_read,
             workspace::storage::cmd_storage_limits,
