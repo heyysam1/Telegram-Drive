@@ -1,0 +1,27 @@
+name: Apply drive
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o tele-stash-drive.zip
+          git apply webdav-quota.patch || git apply --3way webdav-quota.patch
+          rm tele-stash-drive.zip webdav-quota.patch .github/workflows/apply-drive.yml
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('app/src-tauri/src/lib.rs'); s=p.read_text()
+          if 'explorer_drive' not in s:
+              s=s.replace('pub mod','pub mod explorer_drive;\npub mod',1)
+              s=s.replace('generate_handler![','generate_handler![explorer_drive::cmd_explorer_drive_status, explorer_drive::cmd_explorer_drive_add,',1)
+              p.write_text(s)
+          PY
+          grep -rl "WebDAV" app/src/components/desktop --include=*.tsx | head
+          git config user.name heyysam1
+          git config user.email heyysam1@users.noreply.github.com
+          git add -A
+          git commit -m "Add Explorer drive button and installer icon"
+          git push
