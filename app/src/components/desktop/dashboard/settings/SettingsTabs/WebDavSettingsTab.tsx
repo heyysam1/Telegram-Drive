@@ -2,6 +2,7 @@ import { HardDrive, Key, Copy, Check, RefreshCw, Info, Loader2 } from 'lucide-re
 import { useTranslation } from 'react-i18next';
 import { SettingsRow, SettingsToggle } from '../SettingsControls';
 import { useWebDavSettingsTab } from './useWebDavSettingsTab';
+import { AddDriveButton } from '../../../explorer-drive/AddDriveButton';
 
 export default function WebDavSettingsTab({ openAccessInfo }: { openAccessInfo: () => void }) {
     const { t } = useTranslation();
@@ -23,7 +24,7 @@ export default function WebDavSettingsTab({ openAccessInfo }: { openAccessInfo: 
                 </div>
             </div>
             <button type="button" onClick={openAccessInfo} className="quiet-control flex w-full items-center justify-center gap-2 border border-app-border-subtle px-3 py-2 text-xs font-medium text-app-accent"><Info className="h-3.5 w-3.5" aria-hidden="true" />{t('access_copy.webdav_open')}</button>
-
+            <AddDriveButton />
             {!webDavSettings.supported ? (
                 <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-300">
                     {t('settings.webdav_mobile_unavailable')}
