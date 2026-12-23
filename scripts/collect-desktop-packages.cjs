@@ -6,10 +6,10 @@ const { createHash } = require('node:crypto');
 const version = require('../app/package.json').version;
 const [platform, bundle, out] = process.argv.slice(2);
 const targets = {
-  'windows-x64': [`Telegram.Drive_${version}_x64-setup.exe`],
-  'macos-arm64': [`Telegram.Drive_${version}_aarch64.dmg`],
-  'macos-intel': [`Telegram.Drive_${version}_x64.dmg`],
-  'linux-x64': [`Telegram.Drive_${version}_amd64.deb`, `Telegram.Drive-${version}-1.x86_64.rpm`, `Telegram.Drive_${version}_amd64.AppImage`],
+  'windows-x64': [`Tele.Stash_${version}_x64-setup.exe`],
+  'macos-arm64': [`Tele.Stash_${version}_aarch64.dmg`],
+  'macos-intel': [`Tele.Stash_${version}_x64.dmg`],
+  'linux-x64': [`Tele.Stash_${version}_amd64.deb`, `Tele.Stash-${version}-1.x86_64.rpm`, `Tele.Stash_${version}_amd64.AppImage`],
   'arch-x64': [`telegram-drive-bin-${version}-1-x86_64.pkg.tar.zst`],
 };
 if (!Object.hasOwn(targets, platform) || !bundle || !out) throw new Error('Expected a platform, bundle and fresh output directory.');
