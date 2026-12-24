@@ -1,0 +1,27 @@
+name: Release installer
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-windows-x64-4f9144855c1fdd426acfdffba0e4227d3bf046ec
+          run-id: 51600864966
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifact
+      - run: |
+          EXE=$(find artifact -name '*setup.exe' | head -1)
+          cp "$EXE" Tele.Stash_4.7.2_x64-setup.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v4.7.2
+          name: Tele Stash v4.7.2
+          files: Tele.Stash_4.7.2_x64-setup.exe
+          body: |
+            Added Start with Windows option. Starts in tray, window hidden.
+            No ads, no subscription. Originally created by Cameron Amer (caamer20), modified by Sami. GPL-3.0.
