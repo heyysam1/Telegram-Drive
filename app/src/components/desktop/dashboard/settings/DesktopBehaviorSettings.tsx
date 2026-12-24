@@ -12,6 +12,7 @@ import {
   type NotificationPermission,
 } from '../../../../services/desktopLifecycle';
 import { SettingsRow, SettingsToggle } from './SettingsControls';
+import { StartWithWindowsToggle } from '../../startup/StartWithWindowsToggle';
 
 export function DesktopBehaviorSettings() {
   const { t } = useTranslation();
@@ -81,6 +82,7 @@ export function DesktopBehaviorSettings() {
         description={t('settings.desktop_background_mode_desc')}
         control={<SettingsToggle disabled={!loaded} checked={preferences.backgroundModeEnabled} label={t('settings.desktop_background_mode')} onChange={() => void commit({ backgroundModeEnabled: !preferences.backgroundModeEnabled, closeBehavior: preferences.backgroundModeEnabled ? 'quit' : 'background' })} />}
       />
+      <StartWithWindowsToggle />
       <SettingsRow
         icon={<Bell className="h-4 w-4 text-telegram-subtext" />}
         title={t('settings.desktop_notifications')}

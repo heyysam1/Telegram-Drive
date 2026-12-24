@@ -1,4 +1,5 @@
 pub mod explorer_drive;
+pub mod windows_startup;
 pub mod app_log;
 pub(crate) mod app_paths;
 pub(crate) mod app_time;
@@ -985,6 +986,8 @@ pub fn run() {
         eprintln!("Packaged startup smoke refused: {error}");
         return;
     }
+    // --autostart (Windows sign-in) starts hidden in the tray.
+    windows_startup::configure_context(&mut context);
     app_log::init();
 
     let stream_token = commands::streaming::StreamToken::from(generate_stream_token());
@@ -1003,7 +1006,11 @@ pub fn run() {
     // This must be the first desktop plugin so a secondary process cannot
     // initialize its own transfer engine before it is redirected here.
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+        // A second --autostart launch stays in the tray.
+        if !windows_startup::should_show_on_second_launch(&args) {
+            return;
+        }
         if let Err(error) = desktop_lifecycle::show_main_window(
             app,
             desktop_lifecycle::DesktopNavigationRequest::home(),
@@ -1032,7 +1039,16 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    let builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
+    // Never restore saved visibility: it would override the hidden
+    // --autostart window (and could keep a manual launch hidden).
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::default()
+            .with_state_flags(
+                tauri_plugin_window_state::StateFlags::all()
+                    & !tauri_plugin_window_state::StateFlags::VISIBLE,
+            )
+            .build(),
+    );
 
     let app = builder
         .setup(move |app| {
@@ -1061,15 +1077,24 @@ pub fn run() {
                 app.manage(native_localization::NativeLanguageState::load(&app.path().app_data_dir()?, system_language.as_deref()));
                 app.manage(desktop_lifecycle::DesktopLifecycleState::default());
 
-                match desktop_tray::initialize(app.handle()) {
+                let tray_ready = match desktop_tray::initialize(app.handle()) {
                     Ok(tray) => {
                         app.manage(tray);
+                        true
                     }
                     Err(error) => {
                         // Close-to-background remains disabled because tray_ready
                         // was never set. The visible app is still fully usable.
                         log::error!("System tray is unavailable; background close is disabled: {error}");
+                        false
                     }
+                };
+                // Autostart stays hidden only when the tray exists to
+                // reopen it from; otherwise the window is shown.
+                if let Err(error) =
+                    windows_startup::apply_startup_visibility(app.handle(), tray_ready)
+                {
+                    log::error!("Could not apply startup visibility: {error}");
                 }
 
                 let notifications =
@@ -1403,7 +1428,7 @@ pub fn run() {
             file_inventory::start_background(app.handle().clone());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![explorer_drive::cmd_explorer_drive_status, explorer_drive::cmd_explorer_drive_add,
+        .invoke_handler(tauri::generate_handler![explorer_drive::cmd_explorer_drive_status, explorer_drive::cmd_explorer_drive_add, windows_startup::cmd_windows_startup_status, windows_startup::cmd_windows_startup_set,
             file_inventory::cmd_touch_file_inventory,
             workspace::storage::cmd_storage_read,
             workspace::storage::cmd_storage_limits,
